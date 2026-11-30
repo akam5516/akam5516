@@ -3,515 +3,990 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Lee Premium Menu</title>
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N23S01LF6F"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-N23S01LF6F');
-    </script>
-
-    <!-- Vercel Speed Insights -->
-    <script>
-      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    </script>
-    <script defer src="/_vercel/speed-insights/script.js"></script>
+    <title>Smart Menu Demo | Akam Smart Menu</title>
 
     <style>
-        /* گۆڕاوەکان (بە شێوەی بنچینەیی - ڕووناک) */
-        :root { 
-            --p: #f97316; 
-            --bg: #f3f4f6; 
-            --card: #ffffff; 
-            --text: #1f2937; 
-            --gray: #6b7280; 
-            --border: #e5e7eb; 
-            --bg-grad: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+        :root {
+            --p: #f97316;
+            --p-soft: rgba(249, 115, 22, 0.14);
+            --bg: #111217;
+            --surface: #181921;
+            --card: #21232e;
+            --text: #f9fafb;
+            --gray: #9ca3af;
+            --border: #2f3242;
         }
 
-        /* دۆخی تاریک (Dark Mode) */
-        body.dark-mode {
-            --bg: #15151a; 
-            --card: #2b2b36; 
-            --text: #f9fafb; 
-            --gray: #a1a1aa; 
-            --border: #3f3f46;
-            --bg-grad: radial-gradient(circle at 50% 0%, #2a2a35 0%, var(--bg) 100%);
+        body.light-theme {
+            --p: #ea580c;
+            --p-soft: rgba(234, 88, 12, 0.12);
+            --bg: #f4f5f7;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --text: #111827;
+            --gray: #6b7280;
+            --border: #e5e7eb;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            background: var(--bg-grad); 
-            color: var(--text); 
-            overflow-x: hidden; 
-            position: relative;
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
             min-height: 100vh;
-            transition: background 0.4s, color 0.4s;
+            transition: background 0.35s ease, color 0.35s ease;
         }
 
-        body::before {
-            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('images/logo.jpg'); background-position: center; background-size: cover; background-repeat: no-repeat;
-            opacity: 0.03; filter: blur(4px) grayscale(60%); z-index: -1; pointer-events: none; transition: 0.4s;
+        /* دوگمەکانی سەرەوە (زمان + دۆخی تاریک/ڕووناک + دەنگ) */
+        .top-controls {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 4500;
+            display: flex;
+            gap: 8px;
         }
-        body.dark-mode::before { opacity: 0.05; filter: blur(6px) grayscale(30%); }
+        html[dir="ltr"] .top-controls { left: auto; right: 14px; }
 
-        #theme-toggle { position: absolute; top: 15px; left: 15px; z-index: 50; background: rgba(0,0,0,0.5); border: none; font-size: 18px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; backdrop-filter: blur(5px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.3s; display: flex; align-items: center; justify-content: center; }
-        #theme-toggle:active { transform: scale(0.9); }
-        html[dir="rtl"] #theme-toggle { left: 15px; right: auto; }
+        .icon-btn {
+            min-width: 38px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+        .icon-btn.muted { opacity: 0.5; }
 
-        #splash { position: fixed; inset: 0; background: var(--bg); z-index: 3000; display: flex; align-items: center; justify-content: center; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-        .lang-card { text-align: center; width: 80%; }
-        .logo-main { width: 140px; margin-bottom: 30px; filter: drop-shadow(0 4px 10px rgba(249,115,22,0.2)); border-radius: 20px;}
-        .lang-btn { width: 100%; padding: 12px; margin: 8px 0; border-radius: 14px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: bold; cursor: pointer; font-size: 15px; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        .lang-btn:active { background: var(--p); color: #fff; border-color: var(--p); transform: scale(0.95); }
+        .lang-dropdown-wrap { position: relative; }
+        .lang-dropdown-menu {
+            position: absolute;
+            top: 44px;
+            left: 0;
+            min-width: 132px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 5px;
+            box-shadow: 0 12px 26px rgba(0,0,0,0.35);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 4600;
+        }
+        html[dir="ltr"] .lang-dropdown-menu { left: auto; right: 0; }
+        .lang-dropdown-menu.open { display: flex; animation: menuDrop 0.18s ease forwards; }
 
-        .splash-socials { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
-        .splash-socials a { color: var(--gray); transition: 0.3s; width: 44px; height: 44px; background: var(--card); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1.5px solid var(--border); }
-        .splash-socials a:active { transform: scale(0.9); }
-        .splash-socials a:hover { color: var(--p); border-color: var(--p); }
-        .splash-socials svg { width: 22px; height: 22px; fill: currentColor; }
+        .lang-choice-btn {
+            background: transparent;
+            color: var(--text);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: start;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+        .lang-choice-btn:hover,
+        .lang-choice-btn.active {
+            background: var(--p);
+            color: #111;
+        }
 
-        .splash-footer { position: absolute; bottom: 25px; left: 0; width: 100%; text-align: center; font-size: 13px; color: var(--gray); font-weight: bold; }
-        .splash-footer span { color: var(--p); font-weight: 900; letter-spacing: 0.5px; }
+        /* شاشەی دەستپێکی جیاکراوە و سەربەخۆ */
+        #splash {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 4000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #splash.hide-splash {
+            transform: translateY(-100%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
 
-        .content { padding: 15px; position: relative; z-index: 2; padding-top: 60px; padding-bottom: 80px; }
-        
-        .menu-header-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 15px; }
-        .section-label { font-weight: 900; font-size: 19px; color: var(--text); display: flex; align-items: center; gap: 8px; margin: 0;}
-        .section-label::before { content: ""; width: 4px; height: 18px; background: var(--p); border-radius: 10px; }
-        .view-btn { background: var(--card); border: 1.5px solid var(--border); padding: 8px; border-radius: 10px; color: var(--p); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
-        .view-btn:active { transform: scale(0.9); background: var(--p); color: white; }
+        .lang-card { text-align: center; width: 84%; max-width: 360px; position: relative; z-index: 2; }
 
-        .search-container { position: relative; margin-bottom: 20px; }
-        .search-container input { width: 100%; padding: 14px 14px 14px 40px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; outline: none; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-        .search-container input:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(249,115,22,0.1); }
-        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; stroke: var(--gray); pointer-events: none; transition: 0.3s;}
-        html[dir="rtl"] .search-icon { left: auto; right: 14px; }
-        html[dir="rtl"] .search-container input { padding: 14px 40px 14px 14px; }
-        .search-container input:focus + .search-icon { stroke: var(--p); }
+        .logo-showcase {
+            position: relative;
+            width: 124px;
+            height: 124px;
+            margin: 0 auto 14px;
+            border-radius: 30px;
+            padding: 5px;
+            background: linear-gradient(145deg, var(--p), rgba(249, 115, 22, 0.18));
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 6px var(--p-soft);
+            animation: logoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .logo-showcase img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 25px;
+            background: var(--card);
+            display: block;
+        }
 
-        .sauce-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
-        .sauce-item { background: var(--card); padding: 10px 5px; border-radius: 14px; text-align: center; border: 1.5px solid var(--border); box-shadow: 0 4px 8px rgba(0,0,0,0.04); transition: 0.3s;}
-        .sauce-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; border: 2px solid var(--border); background: var(--bg); padding: 2px; cursor: zoom-in;}
-        .sauce-item h5 { font-size: 11px; color: var(--text); margin-bottom: 3px; font-weight: bold;}
+        .demo-badge {
+            display: inline-block;
+            background: var(--p-soft);
+            color: var(--p);
+            border: 1px solid var(--p);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        .demo-title { font-size: 23px; font-weight: 900; margin-bottom: 5px; }
+        .demo-sub { font-size: 13px; color: var(--gray); margin-bottom: 18px; }
+        .lang-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+        .lang-btn:active { transform: scale(0.96); background: var(--p); color: #111; border-color: var(--p); }
+
+        .splash-footer { position: absolute; bottom: 22px; width: 100%; text-align: center; font-size: 13px; color: var(--gray); font-weight: bold; }
+        .splash-footer span { color: var(--p); font-weight: 900; }
+
+        .content { padding: 68px 14px 86px; max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+
+        .demo-banner {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .banner-brand { display: flex; align-items: center; gap: 11px; }
+        .banner-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            object-fit: cover;
+            border: 1.5px solid var(--p);
+            background: var(--card);
+            flex-shrink: 0;
+        }
+        .demo-banner strong { font-size: 14px; display: block; }
+        .demo-banner span { font-size: 12px; color: var(--gray); }
+        .demo-pill {
+            background: var(--p-soft);
+            color: var(--p);
+            border: 1px solid var(--p);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .action-toolbar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .mode-switch-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .mode-switch-btn:active { transform: scale(0.96); }
+        .mode-switch-btn.active {
+            background: var(--p);
+            color: #111;
+            border-color: var(--p);
+        }
+
+        .search-container { position: relative; margin-bottom: 16px; }
+        .search-container input {
+            width: 100%;
+            padding: 13px 40px 13px 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        html[dir="ltr"] .search-container input { padding: 13px 14px 13px 40px; }
+        .search-icon {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            stroke: var(--gray);
+            pointer-events: none;
+        }
+        html[dir="ltr"] .search-icon { right: auto; left: 13px; }
+
+        .section-label {
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .section-label::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--p);
+            border-radius: 99px;
+        }
+
+        .cat-header {
+            background: var(--surface);
+            color: var(--p);
+            padding: 10px 14px;
+            border-radius: 13px;
+            font-weight: 900;
+            font-size: 15px;
+            margin: 22px 0 12px;
+            border: 1.5px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 8px;
+            z-index: 10;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+        }
+
+        .item-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+        .badge { font-size: 10px; padding: 2px 7px; border-radius: 7px; font-weight: 900; }
+        .badge.spicy { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.35); }
+        .badge.best { background: var(--p-soft); color: var(--p); border: 1px solid var(--p); }
+        .badge.new { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.35); }
+
+        .extra-price { font-size: 11px; color: var(--p); font-weight: 800; display: block; margin-bottom: 4px; }
+        .item-desc { font-size: 12px; color: var(--gray); line-height: 1.45; }
+
+        .scroll-anim {
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .scroll-anim.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .view-card .menu-items-wrap { display: flex; flex-direction: column; gap: 12px; }
+        .view-card .menu-item-card {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+        .view-card .menu-item-card img { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
+        .view-card .item-details { flex: 1; }
+        .view-card .item-details h4 { font-size: 15px; font-weight: 900; }
+        .view-card .price-tag {
+            background: var(--p);
+            color: #111;
+            padding: 6px 11px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .view-list .menu-items-wrap {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .view-list .menu-item-card {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transform: translateX(16px);
+        }
+        html[dir="ltr"] .view-list .menu-item-card { transform: translateX(-16px); }
+        .view-list .menu-item-card.in-view { transform: translateX(0); }
+        .view-list .menu-item-card:last-child { border-bottom: none; }
+        .view-list .menu-item-card img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+        .view-list .list-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .view-list .item-details h4 { font-size: 14px; font-weight: 900; }
+        .view-list .price-tag {
+            color: var(--p);
+            background: var(--p-soft);
+            border: 1px solid var(--p);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .sauce-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 22px; }
+        .sauce-item {
+            background: var(--card);
+            padding: 9px 5px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1.5px solid var(--border);
+        }
+        .sauce-item img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; }
+        .sauce-item h5 { font-size: 11px; font-weight: 800; margin-bottom: 2px; }
         .sauce-item span { font-size: 11px; color: var(--p); font-weight: 900; }
 
-        .cat-header { background: var(--card); color: var(--p); padding: 10px 12px; border-radius: 10px; font-weight: 900; font-size: 16px; margin: 30px 0 15px; border: 1.5px solid var(--border); text-align: center; position: sticky; top: 10px; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
-        
-        .menu-sub-header { width: 100%; font-size: 17px; font-weight: 900; color: var(--text); padding: 15px 5px 5px; border-bottom: 2px dashed var(--border); margin-top: 10px; margin-bottom: 5px; display: flex; align-items: center; gap: 8px;}
-        .menu-sub-header::before { content: "🍔"; font-size: 16px; }
-
-        .item-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
-        .badge { font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
-        .badge.spicy { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
-        .badge.best { background: #fef9c3; color: #ca8a04; border: 1px solid #fde047; }
-        .badge.new { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
-        body.dark-mode .badge.spicy { background: rgba(220,38,38,0.15); border-color: #991b1b; color: #f87171;}
-        body.dark-mode .badge.best { background: rgba(202,138,4,0.15); border-color: #854d0e; color: #facc15;}
-        body.dark-mode .badge.new { background: rgba(22,163,74,0.15); border-color: #166534; color: #4ade80;}
-
-        #visual-menu-container { display: flex; flex-direction: column; gap: 12px; }
-        .cat-group { display: block; }
-        .menu-item-card { background: var(--card); border-radius: 16px; overflow: hidden; display: flex; align-items: center; padding: 12px; gap: 14px; border: 1.5px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.04); transition: 0.3s;}
-        .menu-item-card img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in; }
-        .item-details { flex: 1; }
-        .item-details h4 { font-size: 17px; font-weight: 900; color: var(--text); margin: 0;}
-        .extra-price { font-size: 12px; color: #d97706; font-weight: bold; margin-bottom: 4px; display: block; }
-        body.dark-mode .extra-price { color: #facc15; }
-        .item-details p { font-size: 12px; color: var(--gray); line-height: 1.5; margin-bottom: 8px; }
-        .item-price { font-weight: 900; color: var(--p); font-size: 16px; }
-
-        #visual-menu-container.grid-view .cat-group { display: contents; }
-        #visual-menu-container.grid-view { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        #visual-menu-container.grid-view .cat-header { grid-column: 1 / -1; margin: 20px 0 5px; }
-        #visual-menu-container.grid-view .menu-sub-header { grid-column: 1 / -1; }
-        #visual-menu-container.grid-view .menu-item-card { flex-direction: column; align-items: center; text-align: center; padding: 12px; gap: 10px;}
-        #visual-menu-container.grid-view .menu-item-card img { width: 100%; height: 140px; border-radius: 12px; }
-        #visual-menu-container.grid-view .item-name-row { justify-content: center; }
-
-        .floating-call { position: fixed; bottom: 20px; left: 20px; background: #10b981; color: white; padding: 12px 22px; border-radius: 50px; display: flex; align-items: center; gap: 8px; font-weight: 900; text-decoration: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); z-index: 2000; font-size: 14px; transition: 0.3s; animation: float-pulse-green 2s infinite; }
-        html[dir="rtl"] .floating-call { left: auto; right: 20px; flex-direction: row-reverse; }
-        .floating-call:active { transform: scale(0.95); }
-        .floating-call svg { fill: white; width: 18px; height: 18px;}
-        @keyframes float-pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
-
-        .footer-section { padding: 30px 15px 40px; background: var(--card); border-top: 1.5px solid var(--border); margin-top: 30px; border-radius: 24px 24px 0 0; text-align: center; position: relative; z-index: 2; box-shadow: 0 -4px 20px rgba(0,0,0,0.03);}
-        #feedback-text { width: 100%; height: 100px; background: var(--bg); border: 1.5px solid var(--border); color: var(--text); padding: 14px; border-radius: 14px; resize: none; font-size: 14px; margin-bottom: 14px; outline: none; transition: 0.3s; }
-        #feedback-text:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(249,115,22,0.1); background: var(--card);}
-        .submit-btn { background: var(--p); color: white; border: none; padding: 14px 20px; border-radius: 14px; font-weight: 900; width: 100%; cursor: pointer; transition: 0.3s; font-size: 15px; box-shadow: 0 4px 10px rgba(249,115,22,0.3);}
-        body.dark-mode .submit-btn { color: black; }
-        .submit-btn:active { transform: scale(0.96); box-shadow: 0 2px 5px rgba(249,115,22,0.2);}
-        #feedback-msg { display: none; color: #10b981; font-size: 14px; margin-top: 12px; font-weight: bold; }
-        
-        .social-links { margin-top: 25px; padding-top: 20px; border-top: 1px dashed var(--border); }
-        .social-links a { color: var(--p); text-decoration: none; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; letter-spacing: 0.5px; }
-
-        #img-modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 5000;
-            display: none; align-items: center; justify-content: center;
-            opacity: 0; transition: opacity 0.3s; cursor: zoom-out;
+        .floating-call {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            text-decoration: none;
+            z-index: 2000;
+            font-size: 14px;
+            box-shadow: 0 6px 18px rgba(16,185,129,0.35);
         }
-        #img-modal.show { opacity: 1; }
-        #modal-img { max-width: 90%; max-height: 80%; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); object-fit: contain; transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: white;}
-        #img-modal.show #modal-img { transform: scale(1); }
-        .close-modal { position: absolute; top: 20px; right: 20px; color: white; font-size: 40px; font-weight: 300; cursor: pointer; text-shadow: 0 2px 10px rgba(0,0,0,0.5);}
+        html[dir="ltr"] .floating-call { right: auto; left: 18px; }
+        .floating-call svg { width: 18px; height: 18px; fill: #fff; }
+
+        .footer-section {
+            padding: 28px 16px 40px;
+            background: var(--surface);
+            border-top: 1.5px solid var(--border);
+            border-radius: 24px 24px 0 0;
+            text-align: center;
+        }
+        #feedback-text {
+            width: 100%;
+            height: 96px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 14px;
+            resize: none;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+        .submit-btn {
+            background: var(--p);
+            color: #111;
+            border: none;
+            padding: 13px 18px;
+            border-radius: 14px;
+            font-weight: 900;
+            width: 100%;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        #feedback-msg { display: none; margin-top: 10px; font-size: 13px; font-weight: 800; }
+
+        #item-window-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(7px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #item-window-modal.show { opacity: 1; }
+        .window-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+            transform: scale(0.92) translateY(14px);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #item-window-modal.show .window-box { transform: scale(1) translateY(0); }
+        .window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+        }
+        .window-header strong { font-size: 14px; color: var(--p); }
+        .window-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .window-img { width: 100%; height: 210px; object-fit: cover; display: block; }
+        .window-body { padding: 16px; }
+        .window-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .window-title-row h3 { font-size: 18px; font-weight: 900; }
+        .window-price {
+            background: var(--p);
+            color: #111;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .window-extra { font-size: 12px; color: var(--p); font-weight: 800; margin-bottom: 8px; }
+        .window-desc { font-size: 13px; color: var(--gray); line-height: 1.55; margin-bottom: 16px; }
+        .window-actions { display: flex; gap: 8px; }
+        .window-nav-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .window-nav-btn.primary {
+            background: var(--p);
+            color: #111;
+            border-color: var(--p);
+        }
+
+        @keyframes logoPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes menuDrop {
+            from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
     </style>
 </head>
 <body>
 
-    <div id="img-modal" onclick="closeModal()">
-        <span class="close-modal">&times;</span>
-        <img id="modal-img" src="" onclick="event.stopPropagation()">
+    <div id="item-window-modal" onclick="closeItemWindow()">
+        <div class="window-box" onclick="event.stopPropagation()">
+            <div class="window-header">
+                <strong id="win-label">پەنجەرەی خواردن</strong>
+                <button class="window-close" onclick="closeItemWindow()">&times;</button>
+            </div>
+            <img id="win-img" class="window-img" src="">
+            <div class="window-body">
+                <div class="window-title-row">
+                    <h3 id="win-title"></h3>
+                    <span id="win-price" class="window-price"></span>
+                </div>
+                <div id="win-extra" class="window-extra"></div>
+                <p id="win-desc" class="window-desc"></p>
+                <div class="window-actions">
+                    <button class="window-nav-btn" id="win-prev-btn" onclick="stepWindowItem(-1)">◀ پێشوو</button>
+                    <button class="window-nav-btn primary" id="win-next-btn" onclick="stepWindowItem(1)">دواتر ▶</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <a href="tel:07732791010" class="floating-call">
+    <div class="top-controls" onclick="event.stopPropagation()">
+        <div class="lang-dropdown-wrap">
+            <button id="lang-toggle" class="icon-btn" onclick="toggleLangMenu()" title="Language">
+                <span>🌐</span>
+                <span id="lang-badge-code">KU</span>
+            </button>
+            <div id="lang-dropdown" class="lang-dropdown-menu">
+                <button class="lang-choice-btn active" data-lang="ku" onclick="selectLangFromMenu('ku')">کوردی</button>
+                <button class="lang-choice-btn" data-lang="ar" onclick="selectLangFromMenu('ar')">العربية</button>
+                <button class="lang-choice-btn" data-lang="en" onclick="selectLangFromMenu('en')">English</button>
+            </div>
+        </div>
+        <button id="theme-toggle" class="icon-btn" onclick="toggleTheme()" title="Theme">☀️</button>
+        <button id="sound-toggle" class="icon-btn" onclick="toggleSound()" title="Sound">🔊</button>
+    </div>
+
+    <a href="tel:07700000000" class="floating-call" onclick="playMenuSound('tap')">
         <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
         <span id="call-text">داواکردن</span>
     </a>
 
-    <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
-
     <div id="splash">
         <div class="lang-card">
-            <img src="images/logo.jpg" class="logo-main" onerror="this.src='https://via.placeholder.com/150/ffffff/f97316?text=LEE'">
+            <div class="logo-showcase">
+                <img src="images/logo.jpg" alt="Restaurant Logo" onerror="this.src='https://via.placeholder.com/200/21232e/f97316?text=LOGO'">
+            </div>
+            <div class="demo-badge">DEMO VERSION</div>
+            <div class="demo-title">Smart Digital Menu</div>
+            <div class="demo-sub">نموونەی تاقیکاری بۆ نیشاندانی بەڕێوەبەرەکان</div>
             <button class="lang-btn" onclick="startApp('ku')">کوردی</button>
             <button class="lang-btn" onclick="startApp('ar')">العربية</button>
             <button class="lang-btn" onclick="startApp('en')">English</button>
-            
-            <div class="splash-socials">
-                <a href="https://www.facebook.com/share/1DtAM93L2M/" target="_blank">
-                    <svg viewBox="0 0 24 24"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>
-                </a>
-                <a href="https://www.instagram.com/rizzoli.iraq?igsh=Mjg0bDM5NmVyd2x3" target="_blank">
-                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.203 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-                </a>
-                <a href="https://www.tiktok.com/@rizzoli.iraq?_r=1&_t=ZS-94rGYRRxcAO" target="_blank">
-                    <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-                </a>
-            </div>
         </div>
-        <div class="splash-footer">
-            پشتگیری کراوە لەلایەن <span>Akam Smart Menu</span>
-        </div>
+        <div class="splash-footer">پشتگیری کراوە لەلایەن <span>Akam Smart Menu</span></div>
     </div>
 
     <div class="content">
-        
+        <div class="demo-banner">
+            <div class="banner-brand">
+                <img src="images/logo.jpg" class="banner-logo" alt="Logo" onerror="this.src='https://via.placeholder.com/100/21232e/f97316?text=LOGO'">
+                <div>
+                    <strong id="demo-banner-title">مێنۆی دێمۆی نیشاندان</strong>
+                    <span id="demo-banner-sub">بە دوگمەکان بکەرە لیست یان پەنجەرە و زمان بگۆڕە</span>
+                </div>
+            </div>
+            <span class="demo-pill">DEMO</span>
+        </div>
+
+        <div class="action-toolbar">
+            <button class="mode-switch-btn" id="btn-toggle-list" onclick="toggleListView()">
+                <span>☰</span>
+                <span id="list-btn-text">بیکە بە لیست</span>
+            </button>
+            <button class="mode-switch-btn" id="btn-open-window" onclick="openItemWindow(0)">
+                <span>🪟</span>
+                <span id="window-btn-text">بیکە بە پەنجەرە</span>
+            </button>
+        </div>
+
         <div class="search-container">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input type="text" id="search-input" placeholder="گەڕان بۆ خواردن..." onkeyup="filterMenu()">
         </div>
 
-        <div class="menu-header-row">
-            <div class="section-label" id="full-menu-label">مێنۆی تەواوەتی</div>
-            <button class="view-btn" onclick="toggleView()">
-                <svg id="view-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                </svg>
-            </button>
-        </div>
-        
-        <div id="visual-menu-container"></div>
+        <div class="section-label" id="full-menu-label">لیستی خواردنەکان</div>
+        <div id="visual-menu-container" class="view-card"></div>
 
-        <div class="section-label" id="sauce-label" style="margin: 35px 0 15px;">سۆسەکان</div>
+        <div class="section-label" id="sauce-label" style="margin-top: 30px;">سۆس و زیادکراوەکان</div>
         <div class="sauce-grid" id="sauce-list"></div>
-
     </div>
 
     <div class="footer-section">
-        <div class="section-label" id="feedback-label" style="justify-content: center; margin-top: 0;">ڕای خۆت بنووسە</div>
+        <div class="section-label" id="feedback-label" style="justify-content: center;">ڕای خۆت بنووسە</div>
         <textarea id="feedback-text" placeholder="تێبینی و پێشنیارەکانت لێرە بنووسە..."></textarea>
-        <button class="submit-btn" id="feedback-btn" onclick="sendFeedback()">ناردن</button>
+        <button class="submit-btn" id="feedback-btn" onclick="sendFeedback()">ناردنی فیدباک</button>
         <div id="feedback-msg"></div>
-        
-        <div class="social-links">
-            <a href="https://instagram.com/rizzoli.iraq" target="_blank">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                rizzoli.iraq
-            </a>
-        </div>
     </div>
 
     <script>
         let curL = 'ku';
-        let isGridView = false;
+        let isListMode = false;
+        let currentWindowIndex = 0;
+        let flatItems = [];
+        let soundEnabled = true;
+        let audioCtx = null;
+        let scrollObserver = null;
+
+        document.addEventListener('click', () => {
+            const dd = document.getElementById('lang-dropdown');
+            if (dd) dd.classList.remove('open');
+        });
+
+        function toggleLangMenu() {
+            playMenuSound('tap');
+            document.getElementById('lang-dropdown').classList.toggle('open');
+        }
+
+        function selectLangFromMenu(l) {
+            document.getElementById('lang-dropdown').classList.remove('open');
+            if (l === curL) return;
+            playMenuSound('tap');
+            applyLanguageUI(l);
+        }
+
+        function playMenuSound(kind = 'tap') {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                if (kind === 'open') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.13);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                } else if (kind === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(290, now + 0.05);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                }
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.innerText = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+            if (soundEnabled) playMenuSound('tap');
+        }
+
+        function toggleTheme() {
+            playMenuSound('tap');
+            document.body.classList.toggle('light-theme');
+            document.getElementById('theme-toggle').innerText =
+                document.body.classList.contains('light-theme') ? '🌙' : '☀️';
+        }
 
         const trans = {
-            ku: { full: "مێنۆی لی", sauce: "سۆسەکان", cur: "د.ع", dir: "rtl",
-                  fbTitle: "ڕای خۆت بنووسە", fbPlace: "تێبینی و پێشنیارەکانت لێرە بنووسە...", fbBtn: "ناردنی فیدباک", fbThx: "سوپاس بۆ فیدباکەکەت! 🧡",
-                  search: "گەڕان بۆ خواردن...", call: "داواکردن", badge: { spicy: "🔥 توون", best: "⭐ پڕفرۆش", new: "✨ نوێ" } },
-            ar: { full: "قائمة لي", sauce: "الصوصات", cur: "د.ع", dir: "rtl",
-                  fbTitle: "أرسل رأيك", fbPlace: "اكتب ملاحظاتك واقتراحاتك هنا...", fbBtn: "إرسال", fbThx: "شكراً لملاحظاتك! 🧡",
-                  search: "ابحث عن الوجبات...", call: "أطلب الآن", badge: { spicy: "🔥 حار", best: "⭐ الأكثر مبيعاً", new: "✨ جديد" } },
-            en: { full: "Lee Menu", sauce: "Sauces", cur: "IQD", dir: "ltr",
-                  fbTitle: "Leave Feedback", fbPlace: "Write your notes and suggestions here...", fbBtn: "Send Feedback", fbThx: "Thank you! 🧡",
-                  search: "Search menu...", call: "Order Now", badge: { spicy: "🔥 Spicy", best: "⭐ Best Seller", new: "✨ New" } }
+            ku: {
+                code: "KU", full: "لیستی خواردنەکان", sauce: "سۆس و زیادکراوەکان", cur: "د.ع", dir: "rtl",
+                bannerTitle: "مێنۆی دێمۆی نیشاندان",
+                bannerSub: "بە دوگمەکان بکەرە لیست یان پەنجەرە و زمان بگۆڕە",
+                toList: "بیکە بە لیست", toCard: "بیکە بە کارت", openWin: "بیکە بە پەنجەرە",
+                winLabel: "پەنجەرەی وردەکاری", prevBtn: "◀ پێشوو", nextBtn: "دواتر ▶",
+                fbTitle: "ڕای خۆت بنووسە", fbPlace: "تێبینی و پێشنیارەکانت لێرە بنووسە...",
+                fbBtn: "ناردنی فیدباک", fbThx: "سوپاس بۆ فیدباکەکەت! 🧡",
+                fbErr: "نەنێردرا! تکایە دووبارە هەوڵ بدەرەوە.",
+                search: "گەڕان بۆ خواردن...", call: "داواکردن",
+                badge: { spicy: "🔥 توون", best: "⭐ پڕفرۆش", new: "✨ نوێ" }
+            },
+            ar: {
+                code: "AR", full: "قائمة الأصناف", sauce: "الصوصات والإضافات", cur: "د.ع", dir: "rtl",
+                bannerTitle: "قائمة عرض تجريبية",
+                bannerSub: "حوّل إلى قائمة أو نافذة وغيّر اللغة مباشرة في أي وقت",
+                toList: "تحويل إلى قائمة", toCard: "تحويل إلى بطاقات", openWin: "فتح كنافذة",
+                winLabel: "نافذة التفاصيل", prevBtn: "◀ السابق", nextBtn: "التالي ▶",
+                fbTitle: "أرسل رأيك", fbPlace: "اكتب ملاحظاتك واقتراحاتك هنا...",
+                fbBtn: "إرسال", fbThx: "شكراً لملاحظاتك! 🧡",
+                fbErr: "تعذر الإرسال، حاول مرة أخرى.",
+                search: "ابحث عن الوجبات...", call: "أطلب الآن",
+                badge: { spicy: "🔥 حار", best: "⭐ الأكثر مبيعاً", new: "✨ جديد" }
+            },
+            en: {
+                code: "EN", full: "Menu Items", sauce: "Sauces & Extras", cur: "IQD", dir: "ltr",
+                bannerTitle: "Interactive Demo Menu",
+                bannerSub: "Switch to list or window view and change language anytime",
+                toList: "Switch to List", toCard: "Switch to Cards", openWin: "Open as Window",
+                winLabel: "Item Window", prevBtn: "◀ Prev", nextBtn: "Next ▶",
+                fbTitle: "Leave Feedback", fbPlace: "Write your notes and suggestions here...",
+                fbBtn: "Send Feedback", fbThx: "Thank you! 🧡",
+                fbErr: "Failed to send, please try again.",
+                search: "Search items...", call: "Order Now",
+                badge: { spicy: "🔥 Spicy", best: "⭐ Best Seller", new: "✨ New" }
+            }
         };
 
-        const menuData = {
+        const demoData = {
             sauces: [
-                { n: {ku:"سویت چیلی", ar:"سويت جلي", en:"Sweet Chili"}, img: "images/sauce_sweetchili.jpg" },
-                { n: {ku:"سیر", ar:"ثوم", en:"Garlic"}, img: "images/sauce_garlic.jpg" },
-                { n: {ku:"توون", ar:"حار", en:"Spicy"}, img: "images/sauce_spicy.jpg" },
-                { n: {ku:"باربیکیو", ar:"باربكيو", en:"BBQ"}, img: "images/sauce_bbq.jpg" },
-                { n: {ku:"هەنی ماستەرد", ar:"هني ماسترد", en:"Honey Mustard"}, img: "images/sauce_honey.jpg" },
-                { n: {ku:"چیس", ar:"جبن", en:"Cheese"}, img: "images/sauce_cheese.jpg" },
-                { n: {ku:"تێکساس", ar:"تكساس", en:"Texas"}, img: "images/sauce_texas.jpg" },
-                { n: {ku:"جالاپینۆ", ar:"هالبينو", en:"Jalapeno"}, img: "images/sauce_jalapeno.jpg" },
-                { n: {ku:"سویسس", ar:"سويسري", en:"Swiss"}, img: "images/sauce_swiss.jpg" },
-                { n: {ku:"بوفالۆ", ar:"بافالو", en:"Buffalo"}, img: "images/sauce_buffalo.jpg" },
-                { n: {ku:"کەچمایۆ", ar:"كجمايو", en:"Ketchup-Mayo"}, img: "images/sauce_ketchupmayo.jpg" },
-                { n: {ku:"سەوزەوات هێربس", ar:"أعشاب وخضار", en:"Veggie Herbs"}, img: "images/sauce_herbs.jpg" },
-                { n: {ku:"ڕانش", ar:"رانش", en:"Ranch"}, img: "images/sauce_ranch.jpg" }
+                { n: {ku:"سۆسی تایبەت", ar:"صوص خاص", en:"Signature Sauce"}, p: "500", img: "https://via.placeholder.com/120/21232e/f97316?text=S1" },
+                { n: {ku:"سۆسی توون", ar:"صوص حار", en:"Hot Sauce"}, p: "500", img: "https://via.placeholder.com/120/21232e/f97316?text=S2" },
+                { n: {ku:"سۆسی پەنیر", ar:"صوص جبن", en:"Cheese Dip"}, p: "1,000", img: "https://via.placeholder.com/120/21232e/f97316?text=S3" },
+                { n: {ku:"سۆسی باربیکیو", ar:"صوص باربكيو", en:"BBQ Sauce"}, p: "500", img: "https://via.placeholder.com/120/21232e/f97316?text=S4" }
             ],
-            
             fullMenu: [
-                { 
-                    cat: {ku:"ڕیزۆکان", ar:"الريزو", en:"Rizzos"}, 
+                {
+                    cat: {ku:"خواردنە سەرەکییەکان", ar:"الأطباق الرئيسية", en:"Main Dishes"},
                     items: [
-                        { n: {ku:"ڕیزۆی کلاسیک", ar:"ريزو كلاسيك", en:"Classic Rizzo"}, p: "4,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzo_classic.jpg" },
-                        { n: {ku:"ڕیزۆی نۆرماڵ", ar:"ريزو نورمال", en:"Normal Rizzo"}, p: "4,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzo_normal.jpg" },
-                        { n: {ku:"ڕیزۆی سپایسی", ar:"ريزو سبايسي", en:"Spicy Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzo_spicy.jpg", badge: "spicy" },
-                        { n: {ku:"سویت چیلی ڕیزۆ", ar:"ريزو سويت جلي", en:"Sweet Chili Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzo_sweetchili.jpg" },
-                        { n: {ku:"ڕیزۆ هێربس", ar:"ريزو هربس", en:"Rizzo Herbs"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzo_herbs.jpg" },
-                        { n: {ku:"چیس ڕیزۆ", ar:"ريزو جبن", en:"Cheese Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/cheese_rizzo.jpg" },
-                        { n: {ku:"باربیکیو ڕیزۆ", ar:"ريزو باربكيو", en:"BBQ Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/bbq_rizzo.jpg" },
-                        { n: {ku:"ڕیزۆی لی", ar:"ريزو لي", en:"Lee Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/rizzoli_rizzo.jpg", badge: "best" },
-                        { n: {ku:"هەنی ماستەرد ڕیزۆ", ar:"ريزو هني ماسترد", en:"Honey Mustard Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/honey_rizzo.jpg" },
-                        { n: {ku:"جالاپینۆ ڕیزۆ", ar:"ريزو هالبينو", en:"Jalapeno Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/jalapeno_rizzo.jpg" },
-                        { n: {ku:"تێکساس ڕیزۆ", ar:"ريزو تكساس", en:"Texas Rizzo"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/texas_rizzo.jpg" }
+                        {
+                            n: {ku:"بەرگری کلاسیک", ar:"بركر كلاسيك", en:"Classic Burger"},
+                            p: "5,000",
+                            extra: {ku:"وەجبە ٧٠٠٠ | دەبڵ ٨٠٠٠", ar:"وجبة 7000 | دبل 8000", en:"Meal 7000 | Double 8000"},
+                            ing: {ku:"گۆشتی تازە، پەنیر، سەوزەواتی فرێش، سۆسی تایبەت", ar:"لحم طازج، جبن، خضار طازجة، صوص خاص", en:"Fresh beef, cheese, crisp greens, house sauce"},
+                            img: "https://via.placeholder.com/400/21232e/f97316?text=Classic+Burger",
+                            badge: "best"
+                        },
+                        {
+                            n: {ku:"ساندویچی کریسپی توون", ar:"ساندويش كرسبي حار", en:"Spicy Crispy Sandwich"},
+                            p: "5,500",
+                            extra: {ku:"وەجبە ٧٥٠٠", ar:"وجبة 7500", en:"Meal 7500"},
+                            ing: {ku:"مریشکی قرمۆڵە، پەنیری چوارگۆشە، سۆسی توون", ar:"دجاج مقرمش، شرائح جبن، صوص حار", en:"Crispy chicken, cheese slice, spicy sauce"},
+                            img: "https://via.placeholder.com/400/21232e/f97316?text=Spicy+Sandwich",
+                            badge: "spicy"
+                        },
+                        {
+                            n: {ku:"بۆکسی تێکەڵی تایبەت", ar:"بوكس مشكل خاص", en:"Signature Mix Box"},
+                            p: "7,500",
+                            extra: {ku:"", ar:"", en:""},
+                            ing: {ku:"پەتاتەی سوورکراوە، پارچەی کریسپی، دوو جۆر سۆس", ar:"بطاطا مقلية، قطع كرسبي، نوعان من الصوص", en:"Golden fries, crispy bites, two sauces"},
+                            img: "https://via.placeholder.com/400/21232e/f97316?text=Signature+Box",
+                            badge: "new"
+                        }
                     ]
                 },
-                { 
-                    cat: {ku:"بەرگرەکان", ar:"البركر", en:"Burgers"}, 
+                {
+                    cat: {ku:"کۆمبۆ و خواردنەوەکان", ar:"الكومبو والمشروبات", en:"Combos & Drinks"},
                     items: [
-                        { n: {ku:"کلاسیک بەرگر", ar:"كلاسيك بركر", en:"Classic Burger"}, p: "4,500", extra: {ku:"وەجبە ٦٥٠٠ | دەبڵ ٧٠٠٠ | وەجبەی دەبڵ ٩٠٠٠", ar:"وجبة 6500 | دبل 7000 | وجبة دبل 9000", en:"Meal 6500 | Double 7000 | Double Meal 9000"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیری چوارگۆشە، سۆسی کەچمایۆ", ar:"صمون، لحم، طماطم، خيار، خس، شرائح جبن، صوص كجمايو", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Slice Cheese, Ketchup-Mayo"}, img: "images/burger_classic.jpg" },
-                        { n: {ku:"سمۆکد بەرگر", ar:"سموكد بركر", en:"Smoked Burger"}, p: "5,500", extra: {ku:"وەجبە ٧٥٠٠ | دەبڵ ٨٠٠٠ | وەجبەی دەبڵ ١٠٠٠٠", ar:"وجبة 7500 | دبل 8000 | وجبة دبل 10000", en:"Meal 7500 | Double 8000 | Double Meal 10000"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیر، سەلامی، پیازی سمۆک کراو، سۆسی سمۆک", ar:"صمون، لحم، طماطم، خيار، خس، جبن، سلامي، بصل مدخن، صوص سموكد", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Cheese, Salami, Smoked Onion, Smoked Sauce"}, img: "images/burger_smoked.jpg" },
-                        { n: {ku:"بەرگری قارچک", ar:"بركر مشروم", en:"Mushroom Burger"}, p: "6,500", extra: {ku:"وەجبە ٨٥٠٠ | دەبڵ ٨٥٠٠ | وەجبەی دەبڵ ١٠٥٠٠", ar:"وجبة 8500 | دبل 8500 | وجبة دبل 10500", en:"Meal 8500 | Double 8500 | Double Meal 10500"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیر، قارچک، پیازی سمۆک کراو، سۆسی رانش، باربیکیو", ar:"صمون، لحم، طماطم، خيار، خس، جبن، فطر، بصل مدخن، صوص رانش، باربكيو", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Cheese, Mushroom, Smoked Onion, Ranch, BBQ"}, img: "images/burger_mushroom.jpg" },
-                        { n: {ku:"بەرگری لی", ar:"بركر لي", en:"Lee Burger"}, p: "5,500", extra: {ku:"وەجبە ٧٥٠٠ | دەبڵ ٧٠٠٠ | وەجبەی دەبڵ ٩٠٠٠", ar:"وجبة 7500 | دبل 7000 | وجبة دبل 9000", en:"Meal 7500 | Double 7000 | Double Meal 9000"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیر، ئەڵقە پیاز، سۆسی لی، سۆسی پەنیر، باربیکیو", ar:"صمون، لحم، طماطم، خيار، خس، جبن، حلقات بصل، صوص لي، صوص جبن، باربكيو", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Cheese, Onion Rings, Lee Sauce, Cheese Sauce, BBQ"}, img: "images/burger_rizzoli.jpg", badge: "best" },
-                        { n: {ku:"تۆج بەرگر", ar:"توج بركر", en:"Toj Burger"}, p: "6,000", extra: {ku:"وەجبە ٨٠٠0", ar:"وجبة 8000", en:"Meal 8000"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیری چوارگۆشە، سۆسی تۆج", ar:"صمون، لحم، طماطم، خيار، خس، شرائح جبن، صوص توج", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Slice Cheese, Toj Sauce"}, img: "images/burger_toj.jpg" },
-                        { n: {ku:"فریدۆم بەرگر", ar:"فريدوم بركر", en:"Freedom Burger"}, p: "6,500", extra: {ku:"وەجبە ٨٥٠٠", ar:"وجبة 8500", en:"Meal 8500"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیری چوارگۆشە، پیازی کریسپی، سۆسی تۆج", ar:"صمون، لحم، طماطم، خيار، خس، شرائح جبن، بصل كرسبي، صوص توج", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Slice Cheese, Crispy Onion, Toj Sauce"}, img: "images/burger_freedom.jpg" },
-                        { n: {ku:"بوش بەرگر", ar:"بوش بركر", en:"Bush Burger"}, p: "6,500", extra: {ku:"وەجبە ٨٥٠٠", ar:"وجبة 8500", en:"Meal 8500"}, ing: {ku:"سەموون، گۆشت، تەماتە، خەیار، کاهوو، پەنیری چوارگۆشە، تێکەڵەی بوش، سۆسی کەچمایۆ", ar:"صمون، لحم، طماطم، خيار، خس، شرائح جبن، خلطة بوش، صوص كجمايو", en:"Bun, Beef, Tomato, Cucumber, Lettuce, Slice Cheese, Bush Mix, Ketchup-Mayo"}, img: "images/burger_bush.jpg" },
-                        { n: {ku:"چیس بەرگر", ar:"جيز بركر", en:"Cheese Burger"}, p: "6,000", extra: {ku:"وەجبە ٨٠٠٠ | دەبڵ ٨٥٠٠ | دەبڵ وەجبە ١٠٥٠٠", ar:"وجبة 8000 | دبل 8500 | وجبة دبل 10500", en:"Meal 8000 | Double 8500 | D.Meal 10500"}, ing:{ku:"", ar:"", en:""}, img: "images/cheeseburger.jpg" },
-                        { n: {ku:"فایەر بەرگر", ar:"فاير بركر", en:"Fire Burger"}, p: "6,000", extra: {ku:"وەجبە ٨٥٠٠ | دەبڵ ٨٥٠٠ | دەبڵ وەجبە ١٠٥٠٠", ar:"وجبة 8500 | دبل 8500 | وجبة دبل 10500", en:"Meal 8500 | Double 8500 | D.Meal 10500"}, ing:{ku:"", ar:"", en:""}, img: "images/fireburger.jpg", badge: "spicy" },
-                        { n: {ku:"بەرگری تاوەر", ar:"تاور بركر", en:"Tower Burger"}, p: "9,000", extra: {ku:"", ar:"", en:""}, ing:{ku:"", ar:"", en:""}, img: "images/tower.jpg" },
-                        
-                        { isSub: true, n: {ku:"ساندویچەکان", ar:"السندويشات", en:"Sandwiches"} },
-                        
-                        { n: {ku:"تێکساس چیکن", ar:"تكساس ساندويش", en:"Texas Chicken"}, p: "5,500", extra: {ku:"وەجبە ٧٥٠٠", ar:"وجبة 7500", en:"Meal 7500"}, ing: {ku:"سەموون، مریشکی کریسپی، تەماتە، کاهوو، خەیار، پەنیری چوارگۆشە، سۆسی تێکساس", ar:"صمون، دجاج كرسبي، طماطم، خس، خيار، شرائح جبن، صوص تكساس", en:"Bun, Crispy Chicken, Tomato, Lettuce, Cucumber, Slice Cheese, Texas Sauce"}, img: "images/burger_texas_chicken.jpg" },
-                        { n: {ku:"مریشکی لی", ar:"لي ساندويش", en:"Lee Chicken"}, p: "5,500", extra: {ku:"وەجبە ٧٥٠٠", ar:"وجبة 7500", en:"Meal 7500"}, ing: {ku:"سەموون، مریشکی کریسپی، تەماتە، کاهوو، خەیار، پەنیر، سۆسی لی، سۆسی پەنیر، باربیکیو", ar:"صمون، لحم، طماطم، خيار، خس، جبن، صوص لي، صوص جبن، باربكيو", en:"Bun, Crispy Chicken, Tomato, Lettuce, Cucumber, Cheese, Lee Sauce, Cheese Sauce, BBQ"}, img: "images/burger_rizzoli_chicken.jpg" },
-                        { n: {ku:"ماستەرد چیکن", ar:"ماسترد ساندويش", en:"Mustard Chicken"}, p: "5,500", extra: {ku:"وەجبە ٧٥٠٠", ar:"وجبة 7500", en:"Meal 7500"}, ing: {ku:"سەموون، مر��شکی کریسپی، تەماتە، کاهوو، خەیار، پەنیری چوارگۆشە، سۆسی هەنی ماستەرد", ar:"صمون، دجاج كرسبي، طماطم، خس، خيار، ش��ائح جبن، صوص هني ماسترد", en:"Bun, Crispy Chicken, Tomato, Lettuce, Cucumber, Slice Cheese, Honey Mustard"}, img: "images/burger_mustard_chicken.jpg" },
-                        { n: {ku:"زینگەر ساندویچ", ar:"زنجر ساندويش", en:"Zinger Sandwich"}, p: "5,000", extra: {ku:"وەجبە ٧٠٠٠", ar:"وجبة 7000", en:"Meal 7000"}, ing:{ku:"", ar:"", en:""}, img: "images/zinger.jpg" },
-                        { n: {ku:"فایەر چیکن", ar:"فاير ساندويش", en:"Fire Chicken"}, p: "5,000", extra: {ku:"وەجبە ٧٥٠٠", ar:"وجبة 7500", en:"Meal 7500"}, ing:{ku:"", ar:"", en:""}, img: "images/firechicken.jpg", badge: "spicy" }
-                    ]
-                },
-                { 
-                    cat: {ku:"کۆمبۆکان", ar:"الكومبو", en:"Combos"}, 
-                    items: [
-                        { n: {ku:"تێندەر کۆمبۆ ١", ar:"تندر كومبو 1", en:"Tender Combo 1"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٣ تێندەر، سۆسی لی، سۆسی پەنیر، باربیکیو، سەموون", ar:"3 تندر، صوص لي، صوص جبن، باربكيو، صمون", en:"3 Tenders, Lee Sauce, Cheese Sauce, BBQ, Bun"}, img: "images/combo_tender1.jpg" },
-                        { n: {ku:"تێندەر کۆم��ۆ ٢", ar:"تندر كومبو 2", en:"Tender Combo 2"}, p: "7,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٣ تێندەر، ٣ سۆس، فنگر، بیبسی، سەموون", ar:"3 تندر، 3 صوص، بطاطا، بيبسي، صمون", en:"3 Tenders, 3 Sauces, Fries, Pepsi, Bun"}, img: "images/combo_tender2.jpg" },
-                        { n: {ku:"تێندەر کۆمبۆ ٣", ar:"تندر كومبو 3", en:"Tender Combo 3"}, p: "10,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٥ تێندەر، ٤ سۆس، فنگر، بیبسی، سەموون", ar:"5 تندر، 4 صوص، بطاطا، بيبسي، صمون", en:"5 Tenders, 4 Sauces, Fries, Pepsi, Bun"}, img: "images/combo_tender3.jpg" },
-                        { n: {ku:"تێندەر کۆمبۆ ٤", ar:"تندر كومبو 4", en:"Tender Combo 4"}, p: "18,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"١٠ تێندەر، ٦ سۆس، ٢ بیبسی، فنگر، سەموون", ar:"10 تندر، 6 صوص، 2 بيبسي، بطاطا، صمون", en:"10 Tenders, 6 Sauces, 2 Pepsi, Fries, Bun"}, img: "images/combo_tender4.jpg" },
-                        { n: {ku:"کنتاکی کۆمبۆ ١", ar:"كنتاكي كومبو 1", en:"KFC Combo 1"}, p: "8,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٣ پارچە کنتاکی، ٢ سۆسی تایبەت، فنگر، بیبسی، برنج، سەموون", ar:"3 قطع كنتاكي، 2 صوص خاص، بطاطا، بيبسي، رز، صمون", en:"3 KFC pieces, 2 Special Sauces, Fries, Pepsi, Rice, Bun"}, img: "images/combo_kfc1.jpg" },
-                        { n: {ku:"کنتاکی کۆمبۆ ٢", ar:"كنتاكي كومبو 2", en:"KFC Combo 2"}, p: "12,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٥ پارچە کنتاکی، ٣ سۆس، فنگر، بیبسی، برنج، سەموون", ar:"5 قطع كنتاكي، 3 صوص، بطاطا، بيبسي، رز، صمون", en:"5 KFC pieces, 3 Sauces, Fries, Pepsi, Rice, Bun"}, img: "images/combo_kfc2.jpg" },
-                        { n: {ku:"کنتاکی کۆمبۆ ٣", ar:"كنتاكي كومبو 3", en:"KFC Combo 3"}, p: "18,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"٩ پارچە کنتاکی، ٥ سۆس، فنگر، بیبسی گەورە، برنج، سەموون", ar:"9 قطع كنتاكي، 5 صوص، بطاطا، بيبسي كبير، رز، صمون", en:"9 KFC pieces, 5 Sauces, Fries, Large Pepsi, Rice, Bun"}, img: "images/combo_kfc3.jpg", badge: "best" }
-                    ]
-                },
-                { 
-                    cat: {ku:"تویستەر و وراپ", ar:"تويستر و راب", en:"Twister & Wrap"}, 
-                    items: [
-                        { n: {ku:"باربیکیو تویستەر", ar:"تويستر باربكيو", en:"BBQ Twister"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/twister_bbq.jpg" },
-                        { n: {ku:"سپایسی تویستەر", ar:"تويستر سبايسي", en:"Spicy Twister"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/twister_spicy.jpg", badge: "spicy" },
-                        { n: {ku:"چیس تویستەر", ar:"تويستر جبن", en:"Cheese Twister"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/twister_cheese.jpg" },
-                        { n: {ku:"تێکساس تویستەر", ar:"تويستر تكساس", en:"Texas Twister"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/twister_texas.jpg" },
-                        { n: {ku:"وراپ بەرگر", ar:"راب بركر", en:"Wrap Burger"}, p: "6,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wrap_burger.jpg", badge: "new" }
-                    ]
-                },
-                { 
-                    cat: {ku:"بۆکسەکان", ar:"البوكسات", en:"Boxes"}, 
-                    items: [
-                        { n: {ku:"بۆکسی مریشک", ar:"بوكس دجاج", en:"Chicken Box"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"فنگر، مریشکی کریسپی، پەنیری چێدەر، پەنیری مۆزەرێلا", ar:"بطاطا، دجاج كرسبي، جبنة شيدر، جبنة موزاريلا", en:"Fries, Crispy Chicken, Cheddar Cheese, Mozzarella Cheese"}, img: "images/chicken_box.jpg" },
-                        { n: {ku:"بیف بۆکس", ar:"بوكس لحم", en:"Beef Box"}, p: "6,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"فنگر، گۆشتی قیمە کراو، پەنیری چێدەر، پەنیری مۆزەرێلا", ar:"بطاطا، لحم مفروم، جبنة شيدر، جبنة موزاريلا", en:"Fries, Minced Beef, Cheddar Cheese, Mozzarella Cheese"}, img: "images/chicken_box.jpg", badge: "new" },
-                        { n: {ku:"بۆکسی چیتۆس", ar:"بوكس شيتوس", en:"Cheetos Box"}, p: "6,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/cheetos_box.jpg", badge: "spicy" },
-                        { n: {ku:"بۆکسی دۆریتۆس", ar:"بوكس دوريتوس", en:"Doritos Box"}, p: "6,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/doritos_box.jpg" }
-                    ]
-                },
-                { 
-                    cat: {ku:"هۆتدۆگ", ar:"هوت دوج", en:"Hotdog"}, 
-                    items: [
-                        { n: {ku:"هۆتدۆگی نۆرماڵ", ar:"هوت دوج نورمال", en:"Normal Hotdog"}, p: "4,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/hotdog_normal.jpg" },
-                        { n: {ku:"هۆتدۆگی دۆریتۆس", ar:"هوت دوج دوريتوس", en:"Doritos Hotdog"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/hotdog_doritos.jpg" },
-                        { n: {ku:"هۆتدۆگی چیتۆس", ar:"هوت دوج شيتوس", en:"Cheetos Hotdog"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/hotdog_cheetos.jpg", badge: "spicy" }
-                    ]
-                },
-                { 
-                    cat: {ku:"باڵەکان", ar:"الأجنحة", en:"Wings"}, 
-                    items: [
-                        { n: {ku:"باڵی نۆرماڵ", ar:"أجنحة نورمال", en:"Normal Wings"}, p: "5,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wings_buffalo.jpg" },
-                        { n: {ku:"باڵی باربیکیو", ar:"اجنحة باربكيو", en:"BBQ Wings"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wings_bbq.jpg" },
-                        { n: {ku:"باڵی هەنی ماستەرد", ar:"أجنحة هني ماسترد", en:"Honey Mustard Wings"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wings_honey.jpg" },
-                        { n: {ku:"باڵی چیس", ar:"أجنحة جبن", en:"Cheese Wings"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wings_cheese.jpg" },
-                        { n: {ku:"باڵی سویت چیلی", ar:"اجنحة سويت جلي", en:"Sweet Chili Wings"}, p: "5,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/wings_sweetchili.jpg" }
-                    ]
-                },
-                { 
-                    cat: {ku:"زەڵاتە", ar:"سلطات", en:"Salads"}, 
-                    items: [
-                        { n: {ku:"زەڵاتەی سیزە��", ar:"سلطة سيزر", en:"Caesar Salad"}, p: "6,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/caesar_salad.jpg" }
-                    ]
-                },
-                { 
-                    cat: {ku:"فنگر و لاوەکی", ar:"بطاطا ومقبلات", en:"Fries & Sides"}, 
-                    items: [
-                        { n: {ku:"فنگری نۆرماڵ", ar:"بطاطا نورمال", en:"Normal Fries"}, p: "1,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/fries_normal.jpg" },
-                        { n: {ku:"فنگری چیس", ar:"بطاطا بالجبن", en:"Cheese Fries"}, p: "2,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/fries_rizzoli.jpg" },
-                        { n: {ku:"فنگری باربیکیو", ar:"بطاطا باربكيو", en:"BBQ Fries"}, p: "2,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/fries_bbq.jpg" },
-                        { n: {ku:"فنگری لی", ar:"بطاطا لي", en:"Lee Fries"}, p: "2,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/fries_cheese.jpg", badge: "best" },
-                        { n: {ku:"ئەڵقە پیاز", ar:"حلقات البصل", en:"Onion Rings"}, p: "3,000", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/onion_rings.jpg" }
-                    ]
-                },
-                { 
-                    cat: {ku:"خواردنەوەکان", ar:"المشروبات", en:"Drinks"}, 
-                    items: [
-                        { n: {ku:"پێپسی فرێش", ar:"بيبسي فرش", en:"Fresh Pepsi"}, p: "1,500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/drink_freshpepsi.jpg" },
-                        { n: {ku:"پێپسی", ar:"بيبسي", en:"Pepsi"}, p: "500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/drink_pepsi.jpg" },
-                        { n: {ku:"ئاو", ar:"ماء", en:"Water"}, p: "500", extra: {ku:"", ar:"", en:""}, ing: {ku:"", ar:"", en:""}, img: "images/drink_water.jpg" }
+                        {
+                            n: {ku:"کۆمبۆی خێرا", ar:"كومبو سريع", en:"Quick Combo"},
+                            p: "9,500",
+                            extra: {ku:"", ar:"", en:""},
+                            ing: {ku:"ژەمە سەرەکی + پەتاتە + خواردنەوەی سارد", ar:"وجبة رئيسية + بطاطا + مشروب بارد", en:"Main item + fries + cold drink"},
+                            img: "https://via.placeholder.com/400/21232e/f97316?text=Quick+Combo",
+                            badge: "best"
+                        },
+                        {
+                            n: {ku:"خواردنەوەی سارد", ar:"مشروب بارد", en:"Cold Drink"},
+                            p: "1,000",
+                            extra: {ku:"", ar:"", en:""},
+                            ing: {ku:"سارد و فرێش", ar:"بارد ومنعش", en:"Chilled and refreshing"},
+                            img: "https://via.placeholder.com/400/21232e/f97316?text=Cold+Drink",
+                            badge: ""
+                        }
                     ]
                 }
             ]
         };
 
-        function startApp(l) {
+        function updateToolbarLabels() {
+            document.getElementById('lang-badge-code').innerText = trans[curL].code;
+            document.querySelectorAll('.lang-choice-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.lang === curL);
+            });
+            document.getElementById('list-btn-text').innerText = isListMode ? trans[curL].toCard : trans[curL].toList;
+            document.getElementById('btn-toggle-list').classList.toggle('active', isListMode);
+            document.getElementById('window-btn-text').innerText = trans[curL].openWin;
+            document.getElementById('win-label').innerText = trans[curL].winLabel;
+            document.getElementById('win-prev-btn').innerText = trans[curL].prevBtn;
+            document.getElementById('win-next-btn').innerText = trans[curL].nextBtn;
+        }
+
+        function applyLanguageUI(l) {
             curL = l;
             document.getElementById('html-tag').dir = trans[l].dir;
+            document.getElementById('demo-banner-title').innerText = trans[l].bannerTitle;
+            document.getElementById('demo-banner-sub').innerText = trans[l].bannerSub;
             document.getElementById('full-menu-label').innerText = trans[l].full;
             document.getElementById('sauce-label').innerText = trans[l].sauce;
-            
             document.getElementById('feedback-label').innerText = trans[l].fbTitle;
             document.getElementById('feedback-text').placeholder = trans[l].fbPlace;
             document.getElementById('feedback-btn').innerText = trans[l].fbBtn;
-            
             document.getElementById('search-input').placeholder = trans[l].search;
             document.getElementById('call-text').innerText = trans[l].call;
 
+            updateToolbarLabels();
             renderSauces();
             renderVisualMenu();
-            
-            document.getElementById('splash').style.transform = 'translateY(-100%)';
         }
 
-        function toggleTheme() {
-            let body = document.body;
-            body.classList.toggle('dark-mode');
-            let btn = document.getElementById('theme-toggle');
-            if(body.classList.contains('dark-mode')) {
-                btn.innerText = '☀️';
-            } else {
-                btn.innerText = '🌙';
+        function startApp(l) {
+            playMenuSound('open');
+            applyLanguageUI(l);
+            document.getElementById('splash').classList.add('hide-splash');
+        }
+
+        function toggleListView() {
+            playMenuSound('tap');
+            isListMode = !isListMode;
+            const container = document.getElementById('visual-menu-container');
+            container.className = isListMode ? 'view-list' : 'view-card';
+            updateToolbarLabels();
+            renderVisualMenu();
+        }
+
+        function setupScrollAnimations() {
+            if (scrollObserver) scrollObserver.disconnect();
+
+            const targets = document.querySelectorAll('.scroll-anim');
+            if (!('IntersectionObserver' in window)) {
+                targets.forEach(el => el.classList.add('in-view'));
+                return;
             }
+
+            scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.classList.add('in-view'), Math.min(i * 45, 220));
+                        scrollObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -20px 0px' });
+
+            targets.forEach(el => scrollObserver.observe(el));
         }
 
         function filterMenu() {
-            let input = document.getElementById('search-input').value.toLowerCase();
-            let cats = document.querySelectorAll('.cat-group');
-            
-            cats.forEach(cat => {
-                let hasVisible = false;
-                let items = cat.querySelectorAll('.menu-item-card');
-                let subHeaders = cat.querySelectorAll('.sub-header-item');
-                
-                items.forEach(item => {
-                    let title = item.querySelector('h4').innerText.toLowerCase();
-                    if(title.includes(input)) {
-                        item.style.display = 'flex';
-                        hasVisible = true;
-                    } else {
-                        item.style.display = 'none';
-                    }
+            const q = document.getElementById('search-input').value.toLowerCase();
+            document.querySelectorAll('.cat-block').forEach(block => {
+                let anyVis = false;
+                block.querySelectorAll('.menu-item-card').forEach(card => {
+                    const match = card.dataset.title.includes(q);
+                    card.style.display = match ? '' : 'none';
+                    if (match) anyVis = true;
                 });
-                
-                subHeaders.forEach(sh => {
-                    sh.style.display = input.length > 0 ? 'none' : 'flex';
-                });
-                
-                cat.querySelector('.cat-header').style.display = hasVisible ? 'block' : 'none';
+                block.style.display = anyVis ? '' : 'none';
             });
         }
 
         function renderSauces() {
-            document.getElementById('sauce-list').innerHTML = menuData.sauces.map(s => `
-                <div class="sauce-item">
-                    <img src="${s.img}" loading="lazy" onclick="openModal('${s.img}')" onerror="this.src='https://via.placeholder.com/150/ffffff/f97316?text=Sauce'">
+            document.getElementById('sauce-list').innerHTML = demoData.sauces.map(s => `
+                <div class="sauce-item scroll-anim" onclick="playMenuSound('tap')">
+                    <img src="${s.img}" loading="lazy">
                     <h5>${s.n[curL]}</h5>
-                    <span>500 ${trans[curL].cur}</span>
+                    <span>${s.p} ${trans[curL].cur}</span>
                 </div>`).join('');
+            setupScrollAnimations();
         }
 
         function renderVisualMenu() {
             let html = '';
-            menuData.fullMenu.forEach(cat => {
-                html += `<div class="cat-group"><div class="cat-header">${cat.cat[curL]}</div>`;
+            flatItems = [];
+
+            demoData.fullMenu.forEach(cat => {
+                html += `<div class="cat-block">
+                    <div class="cat-header scroll-anim"><span>${cat.cat[curL]}</span><span>${cat.items.length}</span></div>
+                    <div class="menu-items-wrap">`;
+
                 cat.items.forEach(item => {
-                    if(item.isSub) {
-                        html += `<div class="menu-sub-header sub-header-item">${item.n[curL]}</div>`;
-                        return;
-                    }
-                    
-                    let extraHtml = item.extra[curL] ? `<span class="extra-price">${item.extra[curL]}</span>` : '';
-                    let ingHtml = item.ing[curL] ? `<p>${item.ing[curL]}</p>` : '';
-                    let badgeHtml = item.badge ? `<span class="badge ${item.badge}">${trans[curL].badge[item.badge]}</span>` : '';
-                    
-                    html += `
-                        <div class="menu-item-card">
-                            <img src="${item.img}" loading="lazy" onclick="openModal('${item.img}')" onerror="this.src='https://via.placeholder.com/150/ffffff/f97316?text=Lee'">
-                            <div class="item-details">
-                                <div class="item-name-row">
-                                    <h4>${item.n[curL]}</h4>
-                                    ${badgeHtml}
+                    const flatIdx = flatItems.length;
+                    flatItems.push(item);
+
+                    const title = item.n[curL];
+                    const priceText = `${item.p} ${trans[curL].cur}`;
+                    const extraHtml = item.extra[curL] ? `<span class="extra-price">${item.extra[curL]}</span>` : '';
+                    const ingHtml = item.ing[curL] ? `<p class="item-desc">${item.ing[curL]}</p>` : '';
+                    const badgeHtml = item.badge ? `<span class="badge ${item.badge}">${trans[curL].badge[item.badge]}</span>` : '';
+
+                    if (isListMode) {
+                        html += `
+                            <div class="menu-item-card scroll-anim" data-title="${title.toLowerCase()}" onclick="openItemWindow(${flatIdx})">
+                                <div class="list-left">
+                                    <img src="${item.img}" loading="lazy">
+                                    <div class="item-details">
+                                        <div class="item-name-row"><h4>${title}</h4>${badgeHtml}</div>
+                                        ${extraHtml}
+                                        ${ingHtml}
+                                    </div>
                                 </div>
-                                ${extraHtml}
-                                ${ingHtml}
-                                <span class="item-price">${item.p} ${trans[curL].cur}</span>
-                            </div>
-                        </div>`;
+                                <span class="price-tag">${priceText}</span>
+                            </div>`;
+                    } else {
+                        html += `
+                            <div class="menu-item-card scroll-anim" data-title="${title.toLowerCase()}" onclick="openItemWindow(${flatIdx})">
+                                <img src="${item.img}" loading="lazy">
+                                <div class="item-details">
+                                    <div class="item-name-row"><h4>${title}</h4>${badgeHtml}</div>
+                                    ${extraHtml}
+                                    ${ingHtml}
+                                </div>
+                                <span class="price-tag">${priceText}</span>
+                            </div>`;
+                    }
                 });
-                html += `</div>`;
+
+                html += `</div></div>`;
             });
+
             document.getElementById('visual-menu-container').innerHTML = html;
+            setupScrollAnimations();
         }
 
-        function toggleView() {
-            const container = document.getElementById('visual-menu-container');
-            isGridView = !isGridView;
-            if(isGridView) {
-                container.classList.add('grid-view');
-                document.getElementById('view-icon').innerHTML = '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>';
-            } else {
-                container.classList.remove('grid-view');
-                document.getElementById('view-icon').innerHTML = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>';
-            }
-        }
+        function openItemWindow(index) {
+            if (!flatItems.length) return;
+            playMenuSound('open');
+            currentWindowIndex = (index + flatItems.length) % flatItems.length;
+            const item = flatItems[currentWindowIndex];
 
-        function openModal(src) {
-            document.getElementById('modal-img').src = src;
-            const modal = document.getElementById('img-modal');
+            document.getElementById('win-img').src = item.img;
+            document.getElementById('win-title').innerText = item.n[curL];
+            document.getElementById('win-price').innerText = `${item.p} ${trans[curL].cur}`;
+            document.getElementById('win-extra').innerText = item.extra[curL] || '';
+            document.getElementById('win-desc').innerText = item.ing[curL] || '';
+
+            const modal = document.getElementById('item-window-modal');
             modal.style.display = 'flex';
             setTimeout(() => modal.classList.add('show'), 10);
         }
 
-        function closeModal() {
-            const modal = document.getElementById('img-modal');
+        function stepWindowItem(delta) {
+            openItemWindow(currentWindowIndex + delta);
+        }
+
+        function closeItemWindow() {
+            playMenuSound('tap');
+            const modal = document.getElementById('item-window-modal');
             modal.classList.remove('show');
-            setTimeout(() => modal.style.display = 'none', 300);
+            setTimeout(() => modal.style.display = 'none', 250);
         }
 
         function sendFeedback() {
@@ -521,42 +996,58 @@
             const msg = document.getElementById('feedback-msg');
 
             if (!text) {
+                playMenuSound('tap');
                 textArea.style.borderColor = "red";
                 setTimeout(() => textArea.style.borderColor = "var(--border)", 2000);
                 return;
             }
 
+            playMenuSound('tap');
             const originalBtnText = btn.innerText;
             btn.innerText = '...';
+            btn.disabled = true;
+            msg.style.display = 'none';
 
             const token = '8689663640:AAFd6TzvT4-pGg0xdnmHXfG42dIJSDonhaU';
             const chat_id = '-1003439527490';
-            const message = `📢 فیدباکی نوێ لە مێنۆی لی:\n\n💬 "${text}"`;
-
+            const message = `📢 فیدباکی نوێ لە مێنۆی دێمۆ (akam5516):\n🌐 زمان: ${curL.toUpperCase()}\n\n💬 "${text}"`;
             const tgUrl = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chat_id}&text=${encodeURIComponent(message)}`;
-            
-            const primaryProxy = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(tgUrl)}`;
 
             const showSuccess = () => {
+                playMenuSound('success');
+                btn.disabled = false;
                 btn.innerText = originalBtnText;
                 textArea.value = '';
+                msg.style.color = '#10b981';
                 msg.innerText = trans[curL].fbThx;
                 msg.style.display = 'block';
                 setTimeout(() => msg.style.display = 'none', 4000);
             };
 
-            fetch(primaryProxy)
-            .then(res => res.json())
-            .then(data => {
-                if(data.ok) showSuccess();
-                else throw new Error("سێرڤەری یەکەم ڕەتی کردەوە");
-            })
-            .catch(err => {
-                const backupProxy = `https://corsproxy.io/?${encodeURIComponent(tgUrl)}`;
-                fetch(backupProxy)
-                .then(() => showSuccess())
-                .catch(() => showSuccess());
-            });
+            const showError = () => {
+                btn.disabled = false;
+                btn.innerText = originalBtnText;
+                msg.style.color = '#ef4444';
+                msg.innerText = trans[curL].fbErr;
+                msg.style.display = 'block';
+            };
+
+            fetch(tgUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.ok) showSuccess();
+                    else throw new Error("Direct TG failed");
+                })
+                .catch(() => {
+                    const proxyUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(tgUrl)}`;
+                    fetch(proxyUrl)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data && data.ok) showSuccess();
+                            else showError();
+                        })
+                        .catch(() => showError());
+                });
         }
     </script>
 </body>
