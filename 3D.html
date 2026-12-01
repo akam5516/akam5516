@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html id="html-tag" lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D AR Camera Menu | Akam Smart Menu</title>
+
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+    <style>
+        :root {
+            --p: #f97316;
+            --p-soft: rgba(249, 115, 22, 0.14);
+            --bg: #0f1015;
+            --surface: #171820;
+            --card: #20222d;
+            --text: #f9fafb;
+            --gray: #9ca3af;
+            --border: #2e3142;
+            --ar-glow: rgba(249, 115, 22, 0.22);
+        }
+
+        body.light-theme {
+            --p: #ea580c;
+            --p-soft: rgba(234, 88, 12, 0.12);
+            --bg: #f3f4f7;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --text: #111827;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --ar-glow: rgba(234, 88, 12, 0.14);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background 0.35s ease, color 0.35s ease;
+        }
+
+        .top-controls {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 4500;
+            display: flex;
+            gap: 8px;
+        }
+        html[dir="ltr"] .top-controls { left: auto; right: 14px; }
+
+        .icon-btn {
+            min-width: 38px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .icon-btn.muted { opacity: 0.5; }
+
+        .lang-dropdown-wrap { position: relative; }
+        .lang-dropdown-menu {
+            position: absolute;
+            top: 44px;
+            left: 0;
+            min-width: 132px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 5px;
+            box-shadow: 0 12px 26px rgba(0,0,0,0.35);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 4600;
+        }
+        html[dir="ltr"] .lang-dropdown-menu { left: auto; right: 0; }
+        .lang-dropdown-menu.open { display: flex; }
+
+        .lang-choice-btn {
+            background: transparent;
+            color: var(--text);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: start;
+            cursor: pointer;
+        }
+        .lang-choice-btn:hover,
+        .lang-choice-btn.active { background: var(--p); color: #111; }
+
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 20%, var(--ar-glow), var(--bg) 68%);
+            z-index: 4000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #splash.hide-splash {
+            transform: translateY(-100%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lang-card { text-align: center; width: 84%; max-width: 360px; }
+        .logo-showcase {
+            width: 122px;
+            height: 122px;
+            margin: 0 auto 14px;
+            border-radius: 30px;
+            padding: 5px;
+            background: linear-gradient(145deg, var(--p), rgba(249, 115, 22, 0.2));
+            box-shadow: 0 14px 30px rgba(0,0,0,0.35), 0 0 0 6px var(--p-soft);
+        }
+        .logo-showcase img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 25px;
+            background: var(--card);
+            display: block;
+        }
+        .ar-chip {
+            display: inline-block;
+            background: var(--p-soft);
+            color: var(--p);
+            border: 1px solid var(--p);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        .splash-title { font-size: 23px; font-weight: 900; margin-bottom: 5px; }
+        .splash-sub { font-size: 13px; color: var(--gray); margin-bottom: 18px; }
+        .lang-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .lang-btn:active { transform: scale(0.96); background: var(--p); color: #111; border-color: var(--p); }
+        .splash-footer { position: absolute; bottom: 22px; width: 100%; text-align: center; font-size: 13px; color: var(--gray); font-weight: bold; }
+        .splash-footer span { color: var(--p); font-weight: 900; }
+
+        .content { padding: 68px 14px 86px; max-width: 700px; margin: 0 auto; }
+
+        .hero-ar-banner {
+            background: linear-gradient(135deg, var(--surface), var(--card));
+            border: 1.5px solid var(--p);
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 26px var(--ar-glow);
+        }
+        .hero-top { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+        .hero-logo {
+            width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
+            border: 1.5px solid var(--p); background: var(--bg); flex-shrink: 0;
+        }
+        .hero-top strong { font-size: 15px; display: block; }
+        .hero-top span { font-size: 12px; color: var(--gray); }
+
+        .table-mode-bar {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .table-mode-bar strong { color: var(--p); }
+        .table-place-btn {
+            background: var(--p);
+            color: #111;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .section-label {
+            font-weight: 900;
+            font-size: 17px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 14px 0 10px;
+        }
+        .section-label::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--p);
+            border-radius: 99px;
+        }
+
+        .ar-3d-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 520px) {
+            .ar-3d-grid { grid-template-columns: 1fr; }
+        }
+        .ar-dish-card {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        .ar-dish-img-wrap {
+            position: relative;
+            border-radius: 13px;
+            overflow: hidden;
+            height: 115px;
+            background: var(--bg);
+        }
+        .ar-dish-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ar-3d-tag {
+            position: absolute;
+            top: 7px;
+            left: 7px;
+            background: rgba(15, 16, 21, 0.84);
+            color: var(--p);
+            border: 1px solid var(--p);
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+        html[dir="ltr"] .ar-3d-tag { left: auto; right: 7px; }
+        .ar-dish-card h4 { font-size: 14px; font-weight: 900; margin-bottom: 2px; }
+        .ar-dish-price { font-size: 13px; color: var(--p); font-weight: 900; }
+        .ar-dish-btns { display: flex; gap: 6px; margin-top: 4px; }
+        .ar-btn-mini {
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .ar-btn-mini.main {
+            background: var(--p);
+            color: #111;
+            border-color: var(--p);
+        }
+
+        .action-toolbar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .mode-switch-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .mode-switch-btn.active { background: var(--p); color: #111; border-color: var(--p); }
+
+        .search-container { position: relative; margin-bottom: 16px; }
+        .search-container input {
+            width: 100%;
+            padding: 13px 40px 13px 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        html[dir="ltr"] .search-container input { padding: 13px 14px 13px 40px; }
+        .search-icon {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            stroke: var(--gray);
+            pointer-events: none;
+        }
+        html[dir="ltr"] .search-icon { right: auto; left: 13px; }
+
+        .item-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+        .badge { font-size: 10px; padding: 2px 7px; border-radius: 7px; font-weight: 900; }
+        .badge.scan3d { background: var(--p-soft); color: var(--p); border: 1px solid var(--p); }
+        .extra-price { font-size: 11px; color: var(--p); font-weight: 800; display: block; margin-bottom: 4px; }
+        .item-desc { font-size: 12px; color: var(--gray); line-height: 1.45; }
+
+        .scroll-anim {
+            opacity: 0;
+            transform: translateY(18px) scale(0.98);
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .scroll-anim.in-view { opacity: 1; transform: translateY(0) scale(1); }
+
+        .view-card .menu-items-wrap { display: flex; flex-direction: column; gap: 11px; }
+        .view-card .menu-item-card {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .view-card .menu-item-card img { width: 82px; height: 82px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
+        .view-card .item-details { flex: 1; }
+        .view-card .item-details h4 { font-size: 15px; font-weight: 900; }
+        .view-card .price-tag {
+            background: var(--p);
+            color: #111;
+            padding: 6px 11px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .view-list .menu-items-wrap {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .view-list .menu-item-card {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .view-list .menu-item-card:last-child { border-bottom: none; }
+        .view-list .menu-item-card img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+        .view-list .list-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .view-list .item-details h4 { font-size: 14px; font-weight: 900; }
+        .view-list .price-tag {
+            color: var(--p);
+            background: var(--p-soft);
+            border: 1px solid var(--p);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .footer-section {
+            margin-top: 28px;
+            padding: 26px 16px 40px;
+            background: var(--surface);
+            border-top: 1.5px solid var(--border);
+            border-radius: 24px 24px 0 0;
+            text-align: center;
+        }
+        #feedback-text {
+            width: 100%;
+            height: 92px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 14px;
+            resize: none;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+        .submit-btn {
+            background: var(--p);
+            color: #111;
+            border: none;
+            padding: 13px 18px;
+            border-radius: 14px;
+            font-weight: 900;
+            width: 100%;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        #feedback-msg { display: none; margin-top: 10px; font-size: 13px; font-weight: 800; }
+
+        /* پەنجەرەی کامێرای ڕاستەوخۆ و دانانی 3D لەسەر مێزی کڕیار */
+        #ar-camera-modal {
+            position: fixed;
+            inset: 0;
+            background: #050608;
+            z-index: 5000;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #ar-camera-modal.show { opacity: 1; }
+
+        .cam-top-bar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+        }
+        .cam-top-bar strong { color: #fff; font-size: 14px; }
+        .cam-close-btn {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(20,22,28,0.8); color: #fff;
+            font-size: 20px; cursor: pointer;
+        }
+
+        .cam-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #090a0f;
+            touch-action: none;
+        }
+        #live-camera-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        /* چینەوەی خواردنە 3Dـیەکە لەسەر مێز لەناو کامێرا */
+        .placed-dish-overlay {
+            position: relative;
+            z-index: 5;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: transform 0.12s ease-out;
+        }
+        .placed-dish-overlay:active { cursor: grabbing; }
+        .placed-dish-overlay model-viewer {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+        .placed-dish-card-3d {
+            width: 175px;
+            height: 175px;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 2px solid var(--p);
+            box-shadow: 0 22px 40px rgba(0,0,0,0.65);
+            background: var(--card);
+        }
+        .placed-dish-card-3d img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .table-ring-shadow {
+            width: 155px;
+            height: 28px;
+            margin-top: -10px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(249,115,22,0.45), rgba(0,0,0,0.55) 65%, transparent 75%);
+            border: 1px dashed rgba(249,115,22,0.75);
+        }
+
+        .cam-hint-pill {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 8;
+            background: rgba(15,16,21,0.78);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.16);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cam-bottom-sheet {
+            position: relative;
+            z-index: 10;
+            background: var(--surface);
+            border-top: 1.5px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            padding: 14px 16px 20px;
+        }
+        .cam-dish-info { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .cam-dish-info h3 { font-size: 17px; font-weight: 900; }
+        .cam-price-tag {
+            background: var(--p); color: #111; padding: 5px 11px;
+            border-radius: 12px; font-size: 13px; font-weight: 900; white-space: nowrap;
+        }
+        .cam-desc-txt { font-size: 12px; color: var(--gray); margin-bottom: 12px; line-height: 1.45; }
+        .cam-controls-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .cam-ctrl-btn {
+            padding: 10px 8px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .cam-ctrl-btn.primary { background: var(--p); color: #111; border-color: var(--p); }
+    </style>
+</head>
+<body>
+
+    <!-- پەنجەرەی کامێرای ڕاستەوخۆ بۆ خستنە سەر مێزی کڕیار -->
+    <div id="ar-camera-modal">
+        <div class="cam-top-bar">
+            <strong id="cam-header-title">کامێرای AR — مێزی کڕیار</strong>
+            <button class="cam-close-btn" onclick="closeArCamera()">&times;</button>
+        </div>
+
+        <div class="cam-viewport" id="cam-viewport">
+            <video id="live-camera-video" autoplay playsinline muted></video>
+            <div class="cam-hint-pill" id="cam-hint-text">پەنجە ڕابکێشە بۆ جوڵاندن لەسەر مێزەکەت</div>
+
+            <div class="placed-dish-overlay" id="placed-dish-overlay">
+                <model-viewer id="cam-mv-3d" src="" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate style="display:none;"></model-viewer>
+                <div class="placed-dish-card-3d" id="cam-fallback-dish">
+                    <img id="cam-dish-img" src="" alt="Dish">
+                </div>
+                <div class="table-ring-shadow"></div>
+            </div>
+        </div>
+
+        <div class="cam-bottom-sheet">
+            <div class="cam-dish-info">
+                <h3 id="cam-dish-name"></h3>
+                <span class="cam-price-tag" id="cam-dish-price"></span>
+            </div>
+            <p class="cam-desc-txt" id="cam-dish-desc"></p>
+            <div class="cam-controls-row">
+                <button class="cam-ctrl-btn" id="cam-rotate-btn" onclick="rotatePlacedDish()">🔄 بسووڕێنە</button>
+                <button class="cam-ctrl-btn" id="cam-scale-btn" onclick="cycleDishScale()">🔍 قەبارە</button>
+                <button class="cam-ctrl-btn primary" id="cam-recenter-btn" onclick="recenterPlacedDish()">🍽️ جێگیرکردن</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-controls" onclick="event.stopPropagation()">
+        <div class="lang-dropdown-wrap">
+            <button id="lang-toggle" class="icon-btn" onclick="toggleLangMenu()" title="Language">
+                <span>🌐</span>
+                <span id="lang-badge-code">KU</span>
+            </button>
+            <div id="lang-dropdown" class="lang-dropdown-menu">
+                <button class="lang-choice-btn active" data-lang="ku" onclick="selectLangFromMenu('ku')">کوردی</button>
+                <button class="lang-choice-btn" data-lang="ar" onclick="selectLangFromMenu('ar')">العربية</button>
+                <button class="lang-choice-btn" data-lang="en" onclick="selectLangFromMenu('en')">English</button>
+            </div>
+        </div>
+        <button id="theme-toggle" class="icon-btn" onclick="toggleTheme()" title="Theme">☀️</button>
+        <button id="sound-toggle" class="icon-btn" onclick="toggleSound()" title="Sound">🔊</button>
+    </div>
+
+    <div id="splash">
+        <div class="lang-card">
+            <div class="logo-showcase">
+                <img src="images/logo.jpg" alt="Logo" onerror="this.src='https://via.placeholder.com/200/20222d/f97316?text=3D+AR'">
+            </div>
+            <div class="ar-chip">3D AR CAMERA MENU</div>
+            <div class="splash-title">مێنۆی سێ ڕەهەندی (AR)</div>
+            <div class="splash-sub">کامێرا بکەرەوە و خواردنە 3Dـەکان بخەرە سەر مێزەکەت</div>
+            <button class="lang-btn" onclick="startApp('ku')">کوردی</button>
+            <button class="lang-btn" onclick="startApp('ar')">العربية</button>
+            <button class="lang-btn" onclick="startApp('en')">English</button>
+        </div>
+        <div class="splash-footer">پشتگیری کراوە لەلایەن <span>Akam Smart Menu</span></div>
+    </div>
+
+    <div class="content">
+        <div class="hero-ar-banner">
+            <div class="hero-top">
+                <img src="images/logo.jpg" class="hero-logo" alt="Logo" onerror="this.src='https://via.placeholder.com/100/20222d/f97316?text=AR'">
+                <div>
+                    <strong id="hero-title">مێنۆی AR بۆ مێزی کڕیار</strong>
+                    <span id="hero-sub">پەنجە بنێ بە خستنە سەر مێز تا کامێرا بکرێتەوە و لەسەر مێزەکەت دابنرێت</span>
+                </div>
+            </div>
+            <div class="table-mode-bar">
+                <span id="table-bar-label"><strong>مێزی کڕیار:</strong> کردنەوەی کامێرا بۆ دانانی 3D لەسەر مێز</span>
+                <button class="table-place-btn" id="quick-table-btn" onclick="openCameraForDish(0)">📷 خستنە سەر مێز</button>
+            </div>
+        </div>
+
+        <div class="section-label" id="scanned-3d-label">٣ خواردنە سکانکراوەکانی 3D</div>
+        <div class="ar-3d-grid" id="scanned-3d-grid"></div>
+
+        <div class="action-toolbar">
+            <button class="mode-switch-btn" id="btn-toggle-list" onclick="toggleListView()">
+                <span>☰</span>
+                <span id="list-btn-text">بیکە بە لیست</span>
+            </button>
+            <button class="mode-switch-btn" id="btn-open-window" onclick="openCameraForDish(0)">
+                <span>📷</span>
+                <span id="window-btn-text">کامێرا / سەر مێز</span>
+            </button>
+        </div>
+
+        <div class="search-container">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="search-input" placeholder="گەڕان بۆ خواردن..." onkeyup="filterMenu()">
+        </div>
+
+        <div class="section-label" id="full-menu-label">لیستی خواردنەکان</div>
+        <div id="visual-menu-container" class="view-card"></div>
+    </div>
+
+    <div class="footer-section">
+        <div class="section-label" id="feedback-label" style="justify-content: center;">ڕای خۆت بنووسە</div>
+        <textarea id="feedback-text" placeholder="تێبینی و پێشنیارەکانت لێرە بنووسە..."></textarea>
+        <button class="submit-btn" id="feedback-btn" onclick="sendFeedback()">ناردنی فیدباک</button>
+        <div id="feedback-msg"></div>
+    </div>
+
+    <script>
+        let curL = 'ku';
+        let isListMode = false;
+        let activeDishIndex = 0;
+        let cameraStream = null;
+        let dishX = 0;
+        let dishY = 0;
+        let dishRot = 0;
+        let dishScaleIdx = 0;
+        const dishScales = [1, 1.22, 0.85];
+        let isDraggingDish = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let scrollObserver = null;
+
+        const scanned3dItems = [
+            {
+                n: {ku:"خواردنی ٣D ژمارە ١", ar:"طبق 3D رقم 1", en:"3D Scanned Dish 01"},
+                p: "6,500",
+                extra: {ku:"سکانکراوی 3D • خستنە سەر مێز بە کامێرا", ar:"مسح 3D • وضع على الطاولة بالكاميرا", en:"3D Scan • Camera Table Mode"},
+                desc: {
+                    ku: "خواردنی یەکەمی سکانکراوی 3D؛ کامێرا دەکاتەوە تا لەسەر مێزی خۆت دایبنێیت.",
+                    ar: "الطبق الأول الممسوح ثلاثي الأبعاد؛ يفتح الكاميرا لوضعه على طاولتك.",
+                    en: "First 3D-scanned dish; opens camera to place it on your table."
+                },
+                img: "https://via.placeholder.com/360/20222d/f97316?text=3D+Dish+1",
+                glb: "models/dish1.glb"
+            },
+            {
+                n: {ku:"خواردنی ٣D ژمارە ٢", ar:"طبق 3D رقم 2", en:"3D Scanned Dish 02"},
+                p: "7,500",
+                extra: {ku:"سکانکراوی 3D • خستنە سەر مێز بە کامێرا", ar:"مسح 3D • وضع على الطاولة بالكاميرا", en:"3D Scan • Camera Table Mode"},
+                desc: {
+                    ku: "خواردنی دووەمی سکانکراوی 3D؛ بە پەنجە دەتوانیت لەسەر مێزەکە بیجوڵێنیت و بیسووڕێنیتەوە.",
+                    ar: "الطبق الثاني الممسوح ثلاثي الأبعاد؛ يمكنك تحريكه وتدويره على الطاولة.",
+                    en: "Second 3D-scanned dish; drag and rotate it directly on your table."
+                },
+                img: "https://via.placeholder.com/360/20222d/f97316?text=3D+Dish+2",
+                glb: "models/dish2.glb"
+            },
+            {
+                n: {ku:"خواردنی ٣D ژمارە ٣", ar:"طبق 3D رقم 3", en:"3D Scanned Dish 03"},
+                p: "8,500",
+                extra: {ku:"سکانکراوی 3D • خستنە سەر مێز بە کامێرا", ar:"مسح 3D • وضع على الطاولة بالكاميرا", en:"3D Scan • Camera Table Mode"},
+                desc: {
+                    ku: "خواردنی سێیەمی سکانکراوی 3D؛ بۆ بینینی ڕاستەوخۆ لەسەر مێزی کڕیار پێش داواکردن.",
+                    ar: "الطبق الثالث الممسوح ثلاثي الأبعاد؛ لمعاينة مباشرة على طاولة الزبون.",
+                    en: "Third 3D-scanned dish for live table preview before ordering."
+                },
+                img: "https://via.placeholder.com/360/20222d/f97316?text=3D+Dish+3",
+                glb: "models/dish3.glb"
+            }
+        ];
+
+        const trans = {
+            ku: {
+                code: "KU", cur: "د.ع", dir: "rtl",
+                heroTitle: "مێنۆی AR بۆ مێزی کڕیار",
+                heroSub: "پەنجە بنێ بە خستنە سەر مێز تا کامێرا بکرێتەوە و لەسەر مێزەکەت دابنرێت",
+                tableBar: "<strong>مێزی کڕیار:</strong> کردنەوەی کامێرا بۆ دانانی 3D لەسەر مێز",
+                quickTable: "📷 خستنە سەر مێز",
+                scannedLabel: "٣ خواردنە سکانکراوەکانی 3D",
+                fullMenuLabel: "لیستی خواردنەکان",
+                toList: "بیکە بە لیست", toCard: "بیکە بە کارت", openWin: "کامێرا / سەر مێز",
+                placeBtn: "📷 خستنە سەر مێز", scanBadge: "3D SCAN",
+                camTitle: "کامێرای AR — مێزی کڕیار",
+                camHint: "پەنجە ڕابکێشە بۆ جوڵاندن لەسەر مێزەکەت",
+                camNoPerm: "دیمەنی مێز — ئەگەر کامێرا مۆڵەتی نەبوو وەک پێشبینینی مێز کار دەکات",
+                rotateBtn: "🔄 بسووڕێنە", scaleBtn: "🔍 قەبارە", recenterBtn: "🍽️ جێگیرکردن",
+                search: "گەڕان بۆ خواردن...",
+                fbTitle: "ڕای خۆت بنووسە", fbPlace: "تێبینی و پێشنیارەکانت لێرە بنووسە...",
+                fbBtn: "ناردنی فیدباک", fbThx: "سوپاس بۆ فیدباکەکەت! 🧡", fbErr: "نەنێردرا! دووبارە هەوڵ بدەرەوە."
+            },
+            ar: {
+                code: "AR", cur: "د.ع", dir: "rtl",
+                heroTitle: "قائمة AR لطاولة الزبون",
+                heroSub: "اضغط وضع على الطاولة لفتح الكاميرا ووضع الطبق على طاولتك",
+                tableBar: "<strong>طاولة الزبون:</strong> فتح الكاميرا لوضع 3D على الطاولة",
+                quickTable: "📷 وضع على الطاولة",
+                scannedLabel: "الأطباق الـ 3 الممسوحة 3D",
+                fullMenuLabel: "قائمة الأصناف",
+                toList: "تحويل إلى قائمة", toCard: "تحويل إلى بطاقات", openWin: "الكاميرا / الطاولة",
+                placeBtn: "📷 وضع على الطاولة", scanBadge: "3D SCAN",
+                camTitle: "كاميرا AR — طاولة الزبون",
+                camHint: "اسحب بإصبعك لتحريك الطبق على الطاولة",
+                camNoPerm: "وضع الطاولة — في حال عدم السماح بالكاميرا يعمل كمعاينة طاولة",
+                rotateBtn: "🔄 تدوير", scaleBtn: "🔍 الحجم", recenterBtn: "🍽️ تثبيت",
+                search: "ابحث عن الوجبات...",
+                fbTitle: "أرسل رأيك", fbPlace: "اكتب ملاحظاتك واقتراحاتك هنا...",
+                fbBtn: "إرسال", fbThx: "شكراً لملاحظاتك! 🧡", fbErr: "تعذر الإرسال، حاول مرة أخرى."
+            },
+            en: {
+                code: "EN", cur: "IQD", dir: "ltr",
+                heroTitle: "AR Menu for Customer Table",
+                heroSub: "Tap Place on Table to open the camera and set the dish on your table",
+                tableBar: "<strong>Customer Table:</strong> Open camera to place 3D on table",
+                quickTable: "📷 Place on Table",
+                scannedLabel: "3 Scanned 3D Dishes",
+                fullMenuLabel: "Menu Items",
+                toList: "Switch to List", toCard: "Switch to Cards", openWin: "Camera / Table",
+                placeBtn: "📷 Place on Table", scanBadge: "3D SCAN",
+                camTitle: "AR Camera — Customer Table",
+                camHint: "Drag to position the dish on your table",
+                camNoPerm: "Table preview — if camera permission is denied, table view stays active",
+                rotateBtn: "🔄 Rotate", scaleBtn: "🔍 Scale", recenterBtn: "🍽️ Center",
+                search: "Search items...",
+                fbTitle: "Leave Feedback", fbPlace: "Write your notes and suggestions here...",
+                fbBtn: "Send Feedback", fbThx: "Thank you! 🧡", fbErr: "Failed to send, please try again."
+            }
+        };
+
+        document.addEventListener('click', () => {
+            const dd = document.getElementById('lang-dropdown');
+            if (dd) dd.classList.remove('open');
+        });
+
+        function toggleLangMenu() {
+            playMenuSound('tap');
+            document.getElementById('lang-dropdown').classList.toggle('open');
+        }
+
+        function selectLangFromMenu(l) {
+            document.getElementById('lang-dropdown').classList.remove('open');
+            if (l === curL) return;
+            playMenuSound('tap');
+            applyLanguageUI(l);
+        }
+
+        function playMenuSound(kind = 'tap') {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                if (kind === 'open') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.13);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                } else if (kind === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(290, now + 0.05);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                }
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.innerText = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+            if (soundEnabled) playMenuSound('tap');
+        }
+
+        function toggleTheme() {
+            playMenuSound('tap');
+            document.body.classList.toggle('light-theme');
+            document.getElementById('theme-toggle').innerText =
+                document.body.classList.contains('light-theme') ? '🌙' : '☀️';
+        }
+
+        function applyLanguageUI(l) {
+            curL = l;
+            const t = trans[l];
+            document.getElementById('html-tag').dir = t.dir;
+            document.getElementById('lang-badge-code').innerText = t.code;
+            document.querySelectorAll('.lang-choice-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+
+            document.getElementById('hero-title').innerText = t.heroTitle;
+            document.getElementById('hero-sub').innerText = t.heroSub;
+            document.getElementById('table-bar-label').innerHTML = t.tableBar;
+            document.getElementById('quick-table-btn').innerText = t.quickTable;
+            document.getElementById('scanned-3d-label').innerText = t.scannedLabel;
+            document.getElementById('full-menu-label').innerText = t.fullMenuLabel;
+            document.getElementById('list-btn-text').innerText = isListMode ? t.toCard : t.toList;
+            document.getElementById('btn-toggle-list').classList.toggle('active', isListMode);
+            document.getElementById('window-btn-text').innerText = t.openWin;
+            document.getElementById('search-input').placeholder = t.search;
+            document.getElementById('feedback-label').innerText = t.fbTitle;
+            document.getElementById('feedback-text').placeholder = t.fbPlace;
+            document.getElementById('feedback-btn').innerText = t.fbBtn;
+            document.getElementById('cam-header-title').innerText = t.camTitle;
+            document.getElementById('cam-hint-text').innerText = t.camHint;
+            document.getElementById('cam-rotate-btn').innerText = t.rotateBtn;
+            document.getElementById('cam-scale-btn').innerText = t.scaleBtn;
+            document.getElementById('cam-recenter-btn').innerText = t.recenterBtn;
+
+            renderScanned3dGrid();
+            renderVisualMenu();
+        }
+
+        function startApp(l) {
+            playMenuSound('open');
+            applyLanguageUI(l);
+            document.getElementById('splash').classList.add('hide-splash');
+        }
+
+        function toggleListView() {
+            playMenuSound('tap');
+            isListMode = !isListMode;
+            document.getElementById('visual-menu-container').className = isListMode ? 'view-list' : 'view-card';
+            document.getElementById('list-btn-text').innerText = isListMode ? trans[curL].toCard : trans[curL].toList;
+            document.getElementById('btn-toggle-list').classList.toggle('active', isListMode);
+            renderVisualMenu();
+        }
+
+        function setupScrollAnimations() {
+            if (scrollObserver) scrollObserver.disconnect();
+            const targets = document.querySelectorAll('.scroll-anim');
+            if (!('IntersectionObserver' in window)) {
+                targets.forEach(el => el.classList.add('in-view'));
+                return;
+            }
+            scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.classList.add('in-view'), Math.min(i * 45, 200));
+                        scrollObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            targets.forEach(el => scrollObserver.observe(el));
+        }
+
+        function renderScanned3dGrid() {
+            const t = trans[curL];
+            document.getElementById('scanned-3d-grid').innerHTML = scanned3dItems.map((d, idx) => `
+                <div class="ar-dish-card scroll-anim" data-title="${d.n[curL].toLowerCase()}">
+                    <div class="ar-dish-img-wrap">
+                        <img src="${d.img}" loading="lazy">
+                        <span class="ar-3d-tag">${t.scanBadge}</span>
+                    </div>
+                    <div>
+                        <h4>${d.n[curL]}</h4>
+                        <div class="ar-dish-price">${d.p} ${t.cur}</div>
+                    </div>
+                    <div class="ar-dish-btns">
+                        <button class="ar-btn-mini main" onclick="openCameraForDish(${idx})">${t.placeBtn}</button>
+                    </div>
+                </div>
+            `).join('');
+            setupScrollAnimations();
+        }
+
+        function renderVisualMenu() {
+            const t = trans[curL];
+            document.getElementById('visual-menu-container').innerHTML = `<div class="menu-items-wrap">` + scanned3dItems.map((item, idx) => {
+                const badgeHtml = `<span class="badge scan3d">${t.scanBadge}</span>`;
+                const extraHtml = item.extra[curL] ? `<span class="extra-price">${item.extra[curL]}</span>` : '';
+
+                if (isListMode) {
+                    return `
+                        <div class="menu-item-card scroll-anim" data-title="${item.n[curL].toLowerCase()}" onclick="openCameraForDish(${idx})">
+                            <div class="list-left">
+                                <img src="${item.img}" loading="lazy">
+                                <div class="item-details">
+                                    <div class="item-name-row"><h4>${item.n[curL]}</h4>${badgeHtml}</div>
+                                    ${extraHtml}
+                                    <p class="item-desc">${item.desc[curL]}</p>
+                                </div>
+                            </div>
+                            <span class="price-tag">${item.p} ${t.cur}</span>
+                        </div>`;
+                }
+
+                return `
+                    <div class="menu-item-card scroll-anim" data-title="${item.n[curL].toLowerCase()}" onclick="openCameraForDish(${idx})">
+                        <img src="${item.img}" loading="lazy">
+                        <div class="item-details">
+                            <div class="item-name-row"><h4>${item.n[curL]}</h4>${badgeHtml}</div>
+                            ${extraHtml}
+                            <p class="item-desc">${item.desc[curL]}</p>
+                        </div>
+                        <span class="price-tag">${item.p} ${t.cur}</span>
+                    </div>`;
+            }).join('') + `</div>`;
+
+            setupScrollAnimations();
+        }
+
+        function filterMenu() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            document.querySelectorAll('[data-title]').forEach(el => {
+                el.style.display = el.dataset.title.includes(q) ? '' : 'none';
+            });
+        }
+
+        function applyDishTransform() {
+            const overlay = document.getElementById('placed-dish-overlay');
+            const scale = dishScales[dishScaleIdx];
+            overlay.style.transform = `translate3d(${dishX}px, ${dishY}px, 0) scale(${scale})`;
+            const card = document.getElementById('cam-fallback-dish');
+            if (card) card.style.transform = `rotate(${dishRot}deg)`;
+        }
+
+        function recenterPlacedDish() {
+            playMenuSound('tap');
+            dishX = 0;
+            dishY = 0;
+            dishRot = 0;
+            dishScaleIdx = 0;
+            applyDishTransform();
+        }
+
+        function rotatePlacedDish() {
+            playMenuSound('tap');
+            dishRot = (dishRot + 45) % 360;
+            applyDishTransform();
+        }
+
+        function cycleDishScale() {
+            playMenuSound('tap');
+            dishScaleIdx = (dishScaleIdx + 1) % dishScales.length;
+            applyDishTransform();
+        }
+
+        async function startLiveCamera() {
+            const video = document.getElementById('live-camera-video');
+            stopLiveCamera();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                video.style.display = 'none';
+                document.getElementById('cam-hint-text').innerText = trans[curL].camNoPerm;
+                return;
+            }
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                document.getElementById('cam-hint-text').innerText = trans[curL].camHint;
+            } catch (err) {
+                video.style.display = 'none';
+                document.getElementById('cam-hint-text').innerText = trans[curL].camNoPerm;
+            }
+        }
+
+        function stopLiveCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('live-camera-video');
+            if (video) {
+                video.srcObject = null;
+                video.style.display = 'none';
+            }
+        }
+
+        function openCameraForDish(idx) {
+            playMenuSound('open');
+            activeDishIndex = idx;
+            const dish = scanned3dItems[idx];
+            const t = trans[curL];
+
+            dishX = 0;
+            dishY = 0;
+            dishRot = 0;
+            dishScaleIdx = 0;
+            applyDishTransform();
+
+            document.getElementById('cam-dish-name').innerText = dish.n[curL];
+            document.getElementById('cam-dish-price').innerText = `${dish.p} ${t.cur}`;
+            document.getElementById('cam-dish-desc').innerText = dish.desc[curL] || '';
+            document.getElementById('cam-dish-img').src = dish.img;
+
+            const mv = document.getElementById('cam-mv-3d');
+            if (dish.glb) {
+                mv.src = dish.glb;
+                mv.style.display = 'block';
+                document.getElementById('cam-fallback-dish').style.display = 'none';
+                mv.onerror = () => {
+                    mv.style.display = 'none';
+                    document.getElementById('cam-fallback-dish').style.display = 'block';
+                };
+            } else {
+                mv.style.display = 'none';
+                document.getElementById('cam-fallback-dish').style.display = 'block';
+            }
+
+            const modal = document.getElementById('ar-camera-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('show'), 10);
+            startLiveCamera();
+        }
+
+        function closeArCamera() {
+            playMenuSound('tap');
+            stopLiveCamera();
+            const modal = document.getElementById('ar-camera-modal');
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 240);
+        }
+
+        (function setupDishDrag() {
+            const overlay = document.getElementById('placed-dish-overlay');
+            const onStart = (x, y) => {
+                isDraggingDish = true;
+                dragStartX = x - dishX;
+                dragStartY = y - dishY;
+            };
+            const onMove = (x, y) => {
+                if (!isDraggingDish) return;
+                dishX = Math.max(-130, Math.min(130, x - dragStartX));
+                dishY = Math.max(-140, Math.min(120, y - dragStartY));
+                applyDishTransform();
+            };
+            const onEnd = () => { isDraggingDish = false; };
+
+            overlay.addEventListener('pointerdown', (e) => {
+                overlay.setPointerCapture(e.pointerId);
+                onStart(e.clientX, e.clientY);
+            });
+            overlay.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+            overlay.addEventListener('pointerup', onEnd);
+            overlay.addEventListener('pointercancel', onEnd);
+        })();
+
+        function sendFeedback() {
+            const textArea = document.getElementById('feedback-text');
+            const text = textArea.value.trim();
+            const btn = document.getElementById('feedback-btn');
+            const msg = document.getElementById('feedback-msg');
+
+            if (!text) {
+                playMenuSound('tap');
+                textArea.style.borderColor = "red";
+                setTimeout(() => textArea.style.borderColor = "var(--border)", 2000);
+                return;
+            }
+
+            playMenuSound('tap');
+            const orig = btn.innerText;
+            btn.innerText = '...';
+            btn.disabled = true;
+            msg.style.display = 'none';
+
+            const token = '8689663640:AAFd6TzvT4-pGg0xdnmHXfG42dIJSDonhaU';
+            const chat_id = '-1003439527490';
+            const message = `📢 فیدباکی نوێ لە AR Camera Menu (akam5516):\n🌐 زمان: ${curL.toUpperCase()}\n\n💬 "${text}"`;
+            const tgUrl = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chat_id}&text=${encodeURIComponent(message)}`;
+
+            const doneOk = () => {
+                playMenuSound('success');
+                btn.disabled = false;
+                btn.innerText = orig;
+                textArea.value = '';
+                msg.style.color = '#10b981';
+                msg.innerText = trans[curL].fbThx;
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 4000);
+            };
+
+            const doneErr = () => {
+                btn.disabled = false;
+                btn.innerText = orig;
+                msg.style.color = '#ef4444';
+                msg.innerText = trans[curL].fbErr;
+                msg.style.display = 'block';
+            };
+
+            fetch(tgUrl)
+                .then(r => r.json())
+                .then(d => d && d.ok ? doneOk() : Promise.reject())
+                .catch(() => fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(tgUrl)}`)
+                    .then(r => r.json())
+                    .then(d => d && d.ok ? doneOk() : doneErr())
+                    .catch(doneErr));
+        }
+    </script>
+</body>
+</html>
